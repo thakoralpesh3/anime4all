@@ -41,6 +41,7 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx cap sync ios
+          sed -i '' 's/\.iOS(\.v15)/.iOS(.v16)/g' ios/App/CapApp-SPM/Package.swift
 
       - name: Build Unsigned Release XCArchive (iOS ARM64)
         working-directory: ios_app/ios/App
