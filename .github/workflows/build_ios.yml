@@ -16,12 +16,25 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Select Xcode 16+
+      - name: Select Xcode 16+ with iOS SDK
         run: |
-          XCODE_APP=$(ls -d /Applications/Xcode_16*.app /Applications/Xcode.app 2>/dev/null | head -n 1)
+          ls -ld /Applications/Xcode*.app
+          XCODE_APP=""
+          for x in $(ls -d /Applications/Xcode_16*.app /Applications/Xcode_2*.app /Applications/Xcode.app 2>/dev/null | sort -V); do
+            if "$x/Contents/Developer/usr/bin/xcodebuild" -showsdks 2>/dev/null | grep -q iphoneos; then
+              XCODE_APP="$x"
+            fi
+          done
+          if [ -z "$XCODE_APP" ]; then
+            XCODE_APP=$(ls -d /Applications/Xcode_16*.app /Applications/Xcode.app 2>/dev/null | sort -V | tail -n 1)
+            sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+            xcodebuild -downloadPlatform iOS
+          else
+            sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          fi
           echo "Using $XCODE_APP"
-          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
           xcodebuild -version
+          xcodebuild -showsdks | grep -E "iphoneos|iOS" || true
 
       - name: Install Capacitor deps and sync iOS
         working-directory: ios_app
