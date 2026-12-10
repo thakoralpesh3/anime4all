@@ -1,0 +1,15 @@
+{
+  "appId": "com.anime4all.ios",
+  "appName": "Anime4All",
+  "webDir": "www",
+  "backgroundColor": "#0f1014",
+  "ios": {
+    "contentInset": "never",
+    "allowsLinkPreview": false
+  },
+  "server": {
+    "allowNavigation": [
+      "*"
+    ]
+  }
+}

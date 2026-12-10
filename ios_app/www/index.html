@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="en" class="dark style-scroll" style="scroll-behavior: smooth;">
+<head>
+    <!-- === ANTI-ERROR FIX FOR JIOBROWSER / STRICT BROWSERS === -->
+    <script>
+        try { Object.defineProperty(navigator, 'cookieEnabled', { get: () => true }); } catch(e) {}
+        try { document.cookie = "cookie_test=1; SameSite=Lax; path=/"; } catch(e) {}
+        const originalWrite = document.write;
+        const originalWriteln = document.writeln;
+        document.write = function(content) { 
+            if(content && content.toLowerCase().includes('cookies')) console.warn("Blocked intrusive ad wipe."); 
+            else originalWrite.apply(document, arguments); 
+        };
+        document.writeln = function(content) { 
+            if(content && content.toLowerCase().includes('cookies')) console.warn("Blocked intrusive ad wipe."); 
+            else originalWriteln.apply(document, arguments); 
+        };
+    </script>
+    <!-- ======================================================== -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Anime4All Premium - Stream Anime Online for Free. Track your progress, organize your catalog, keep detailed episode notes, and watch in HD.">
+    <meta name="theme-color" content="#030303">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="google-site-verification" content="QzTrv2ESMvRpsyJLO7cvt3pvyO9mY1ISkhII0_o0QcI" />
+    <title>Anime4All Premium - Ultimate Anime Hub</title>
+    
+    <!-- Speed Optimization: DNS Prefetch & Preconnect -->
+    <link rel="preconnect" href="https://graphql.anilist.co" crossorigin>
+    <link rel="preconnect" href="https://s4.anilist.co" crossorigin>
+    <link rel="dns-prefetch" href="https://megaplay.buzz">
+    <link rel="dns-prefetch" href="https://aniembed.se">
+    <link rel="dns-prefetch" href="https://anixo.buzz">
+    <link rel="dns-prefetch" href="https://embed.filmu.in">
+
+    <!-- Favicon: Anime4All Emblem -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%23c084fc'/><stop offset='100%25' stop-color='%236d28d9'/></linearGradient></defs><path d='M50 12L84 84H64L50 52L36 84H16L50 12Z' fill='url(%23g)'/><polygon points='46,45 57,51 46,57' fill='%2338bdf8'/></svg>">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Scripts -->
+    <script>window.tailwind = window.tailwind || {};</script>
+    <script defer src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: { sans: ['Inter', 'sans-serif'] },
+                        colors: {
+                            brand: {
+                                50: '#f5f3ff', 100: '#ede9fe', 200: '#ddd6fe', 300: '#c4b5fd',
+                                400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9',
+                                800: '#5b21b6', 900: '#4c1d95', 950: '#0c0a0f',
+                            },
+                            darkBg: '#030303',
+                            panelBg: '#0b0b0f',
+                            borderLine: '#1f1f29'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            background-color: #030303; 
+            color: #f4f4f5; 
+            -webkit-tap-highlight-color: transparent; 
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        
+        /* Custom Premium Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #030303; }
+        ::-webkit-scrollbar-thumb { background: #1c1b22; border-radius: 9999px; border: 2px solid #030303; }
+        ::-webkit-scrollbar-thumb:hover { background: #8b5cf6; }
+        
+        /* Layout & GPU Hardware Accelerated Effects */
+        .line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        
+        .fade-in { 
+            animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1); 
+            will-change: opacity, transform; 
+            transform: translateZ(0); 
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Card Hover Play overlay */
+        .card-glow:hover {
+            box-shadow: 0 10px 30px -10px rgba(139, 92, 246, 0.3);
+            border-color: rgba(139, 92, 246, 0.5);
+        }
+
+        /* Loading Spinner */
+        .loader {
+            width: 48px; height: 48px;
+            border: 4px solid #111116;
+            border-bottom-color: #8b5cf6;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 0.8s linear infinite;
+        }
+        @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Dim Focus Mode Overlay */
+        #focus-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(1, 1, 1, 0.96);
+            z-index: 45;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        body.focus-mode #focus-overlay {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        body.focus-mode #video-player-section {
+            position: relative;
+            z-index: 48;
+        }
+
+        /* Hero Carousel Overlay */
+        .hero-mask {
+            background: linear-gradient(0deg, #030303 0%, rgba(3,3,3,0.6) 50%, rgba(3,3,3,0) 100%),
+                        linear-gradient(90deg, #030303 0%, rgba(3,3,3,0.7) 40%, rgba(3,3,3,0) 100%);
+        }
+
+        /* Fullscreen Initial Preloader Animations */
+        @keyframes preloaderSlide {
+            0% { left: -40%; width: 40%; }
+            50% { left: 30%; width: 50%; }
+            100% { left: 100%; width: 40%; }
+        }
+        .preloader-bar {
+            animation: preloaderSlide 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        /* Smart TV & Remote Controller Accessibility */
+        :focus-visible, a:focus-visible, button:focus-visible, select:focus-visible {
+            outline: 3px solid #8b5cf6 !important;
+            outline-offset: 3px !important;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.7) !important;
+        }
+
+        /* TV and Narrow-Landscape Visibility Rules */
+        @media (max-width: 1023px) {
+            #tv-quick-bar { display: flex !important; }
+        }
+        @media (min-width: 1024px) {
+            #tv-quick-bar { display: none; }
+        }
+        html.is-tv #tv-quick-bar,
+        html.is-tv #external-apk-links {
+            display: flex !important;
+        }
+    </style>
+<style id="cap-tailwind-inline">*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width: 640px){.container{max-width:640px}}@media (min-width: 768px){.container{max-width:768px}}@media (min-width: 1024px){.container{max-width:1024px}}@media (min-width: 1280px){.container{max-width:1280px}}@media (min-width: 1536px){.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-0{bottom:0px}.bottom-5{bottom:1.25rem}.left-0{left:0px}.right-5{right:1.25rem}.top-0{top:0px}.right-0{right:0px}.right-6{right:1.5rem}.top-6{top:1.5rem}.top-full{top:100%}.z-\[110\]{z-index:110}.z-\[200\]{z-index:200}.z-\[9999\]{z-index:9999}.z-40{z-index:40}.z-50{z-index:50}.z-\[60\]{z-index:60}.z-10{z-index:10}.col-span-2{grid-column:span 2 / span 2}.mx-auto{margin-left:auto;margin-right:auto}.my-1{margin-top:0.25rem;margin-bottom:0.25rem}.ml-1{margin-left:0.25rem}.mt-6{margin-top:1.5rem}.mb-1{margin-bottom:0.25rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.ml-auto{margin-left:auto}.mr-1{margin-right:0.25rem}.mt-1{margin-top:0.25rem}.mt-12{margin-top:3rem}.mt-2{margin-top:0.5rem}.mb-0\.5{margin-bottom:0.125rem}.mb-1\.5{margin-bottom:0.375rem}.mb-12{margin-bottom:3rem}.mb-8{margin-bottom:2rem}.mr-3{margin-right:0.75rem}.mt-0\.5{margin-top:0.125rem}.line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-video{aspect-ratio:16 / 9}.aspect-\[2\/3\]{aspect-ratio:2/3}.h-1{height:0.25rem}.h-12{height:3rem}.h-16{height:4rem}.h-24{height:6rem}.h-36{height:9rem}.h-5{height:1.25rem}.h-\[100dvh\]{height:100dvh}.h-full{height:100%}.h-10{height:2.5rem}.h-14{height:3.5rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-6{height:1.5rem}.h-9{height:2.25rem}.h-px{height:1px}.h-2\.5{height:0.625rem}.h-3{height:0.75rem}.h-\[360px\]{height:360px}.max-h-\[500px\]{max-height:500px}.min-h-screen{min-height:100vh}.min-h-\[60vh\]{min-height:60vh}.w-12{width:3rem}.w-16{width:4rem}.w-24{width:6rem}.w-36{width:9rem}.w-44{width:11rem}.w-5{width:1.25rem}.w-full{width:100%}.w-14{width:3.5rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-6{width:1.5rem}.w-64{width:16rem}.w-72{width:18rem}.w-9{width:2.25rem}.w-1\.5{width:0.375rem}.w-10{width:2.5rem}.w-2\.5{width:0.625rem}.w-3{width:0.75rem}.min-w-0{min-width:0px}.min-w-\[4rem\]{min-width:4rem}.max-w-4xl{max-width:56rem}.max-w-\[80vw\]{max-width:80vw}.max-w-\[90vw\]{max-width:90vw}.max-w-sm{max-width:24rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.flex-1{flex:1 1 0%}.flex-shrink-0{flex-shrink:0}.flex-grow{flex-grow:1}@keyframes ping{75%, 100%{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0, 0, 0.2, 1) infinite}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}@keyframes spin{to{transform:rotate(360deg)}}.animate-spin{animation:spin 1s linear infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-1{gap:0.25rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-0\.5{gap:0.125rem}.gap-10{gap:2.5rem}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-12 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(3rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(3rem * var(--tw-space-y-reverse))}.space-y-8 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.overflow-x-hidden{overflow-x:hidden}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded{border-radius:0.25rem}.rounded-xl{border-radius:0.75rem}.rounded-bl-xl{border-bottom-left-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-l{border-left-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-brand-500\/30{border-color:rgb(139 92 246 / 0.3)}.border-zinc-800{--tw-border-opacity:1;border-color:rgb(39 39 42 / var(--tw-border-opacity, 1))}.border-zinc-800\/80{border-color:rgb(39 39 42 / 0.8)}.border-borderLine{--tw-border-opacity:1;border-color:rgb(31 31 41 / var(--tw-border-opacity, 1))}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-violet-500\/30{border-color:rgb(139 92 246 / 0.3)}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-zinc-800\/85{border-color:rgb(39 39 42 / 0.85)}.border-zinc-900{--tw-border-opacity:1;border-color:rgb(24 24 27 / var(--tw-border-opacity, 1))}.border-transparent{border-color:transparent}.border-b-fuchsia-500{--tw-border-opacity:1;border-bottom-color:rgb(217 70 239 / var(--tw-border-opacity, 1))}.border-l-transparent{border-left-color:transparent}.border-r-transparent{border-right-color:transparent}.border-t-brand-500{--tw-border-opacity:1;border-top-color:rgb(139 92 246 / var(--tw-border-opacity, 1))}.bg-\[\#030303\]{--tw-bg-opacity:1;background-color:rgb(3 3 3 / var(--tw-bg-opacity, 1))}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0 / var(--tw-bg-opacity, 1))}.bg-black\/90{background-color:rgb(0 0 0 / 0.9)}.bg-brand-500\/15{background-color:rgb(139 92 246 / 0.15)}.bg-brand-600\/25{background-color:rgb(124 58 237 / 0.25)}.bg-fuchsia-500\/20{background-color:rgb(217 70 239 / 0.2)}.bg-zinc-900{--tw-bg-opacity:1;background-color:rgb(24 24 27 / var(--tw-bg-opacity, 1))}.bg-zinc-900\/40{background-color:rgb(24 24 27 / 0.4)}.bg-zinc-950{--tw-bg-opacity:1;background-color:rgb(9 9 11 / var(--tw-bg-opacity, 1))}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-brand-600{--tw-bg-opacity:1;background-color:rgb(124 58 237 / var(--tw-bg-opacity, 1))}.bg-darkBg{--tw-bg-opacity:1;background-color:rgb(3 3 3 / var(--tw-bg-opacity, 1))}.bg-darkBg\/95{background-color:rgb(3 3 3 / 0.95)}.bg-panelBg{--tw-bg-opacity:1;background-color:rgb(11 11 15 / var(--tw-bg-opacity, 1))}.bg-transparent{background-color:transparent}.bg-zinc-800{--tw-bg-opacity:1;background-color:rgb(39 39 42 / var(--tw-bg-opacity, 1))}.bg-zinc-900\/50{background-color:rgb(24 24 27 / 0.5)}.bg-zinc-900\/80{background-color:rgb(24 24 27 / 0.8)}.bg-zinc-950\/80{background-color:rgb(9 9 11 / 0.8)}.bg-zinc-950\/95{background-color:rgb(9 9 11 / 0.95)}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-brand-500{--tw-bg-opacity:1;background-color:rgb(139 92 246 / var(--tw-bg-opacity, 1))}.bg-brand-500\/10{background-color:rgb(139 92 246 / 0.1)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-yellow-500{--tw-bg-opacity:1;background-color:rgb(234 179 8 / var(--tw-bg-opacity, 1))}.bg-zinc-900\/30{background-color:rgb(24 24 27 / 0.3)}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.bg-gradient-to-t{background-image:linear-gradient(to top, var(--tw-gradient-stops))}.from-brand-600{--tw-gradient-from:#7c3aed var(--tw-gradient-from-position);--tw-gradient-to:rgb(124 58 237 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-blue-600{--tw-gradient-from:#2563eb var(--tw-gradient-from-position);--tw-gradient-to:rgb(37 99 235 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-600{--tw-gradient-from:#059669 var(--tw-gradient-from-position);--tw-gradient-to:rgb(5 150 105 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-violet-600{--tw-gradient-from:#7c3aed var(--tw-gradient-from-position);--tw-gradient-to:rgb(124 58 237 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-black{--tw-gradient-from:#000 var(--tw-gradient-from-position);--tw-gradient-to:rgb(0 0 0 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-fuchsia-400{--tw-gradient-to:rgb(232 121 249 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #e879f9 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-black\/45{--tw-gradient-to:rgb(0 0 0 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(0 0 0 / 0.45) var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-brand-400{--tw-gradient-to:#a78bfa var(--tw-gradient-to-position)}.to-cyan-600{--tw-gradient-to:#0891b2 var(--tw-gradient-to-position)}.to-fuchsia-600{--tw-gradient-to:#c026d3 var(--tw-gradient-to-position)}.to-indigo-600{--tw-gradient-to:#4f46e5 var(--tw-gradient-to-position)}.to-transparent{--tw-gradient-to:transparent var(--tw-gradient-to-position)}.bg-cover{background-size:cover}.bg-center{background-position:center}.fill-current{fill:currentColor}.object-contain{object-fit:contain}.object-cover{object-fit:cover}.p-1\.5{padding:0.375rem}.p-4{padding:1rem}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-6{padding:1.5rem}.p-2\.5{padding:0.625rem}.p-5{padding:1.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.px-8{padding-left:2rem;padding-right:2rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.pb-3{padding-bottom:0.75rem}.pl-3\.5{padding-left:0.875rem}.pl-4{padding-left:1rem}.pt-3{padding-top:0.75rem}.pl-3{padding-left:0.75rem}.pr-1{padding-right:0.25rem}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-\[10px\]{font-size:10px}.text-\[9px\]{font-size:9px}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[11px\]{font-size:11px}.text-\[8px\]{font-size:8px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-base{font-size:1rem;line-height:1.5rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.tracking-wide{letter-spacing:0.025em}.text-brand-400{--tw-text-opacity:1;color:rgb(167 139 250 / var(--tw-text-opacity, 1))}.text-brand-500{--tw-text-opacity:1;color:rgb(139 92 246 / var(--tw-text-opacity, 1))}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-zinc-400{--tw-text-opacity:1;color:rgb(161 161 170 / var(--tw-text-opacity, 1))}.text-zinc-500{--tw-text-opacity:1;color:rgb(113 113 122 / var(--tw-text-opacity, 1))}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-violet-400{--tw-text-opacity:1;color:rgb(167 139 250 / var(--tw-text-opacity, 1))}.text-zinc-200{--tw-text-opacity:1;color:rgb(228 228 231 / var(--tw-text-opacity, 1))}.text-zinc-300{--tw-text-opacity:1;color:rgb(212 212 216 / var(--tw-text-opacity, 1))}.text-zinc-600{--tw-text-opacity:1;color:rgb(82 82 91 / var(--tw-text-opacity, 1))}.text-green-400{--tw-text-opacity:1;color:rgb(74 222 128 / var(--tw-text-opacity, 1))}.text-yellow-500{--tw-text-opacity:1;color:rgb(234 179 8 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-60{opacity:0.6}.opacity-80{opacity:0.8}.opacity-0{opacity:0}.opacity-75{opacity:0.75}.opacity-95{opacity:0.95}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-blue-500\/20{--tw-shadow-color:rgb(59 130 246 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-brand-500\/20{--tw-shadow-color:rgb(139 92 246 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-500\/10{--tw-shadow-color:rgb(16 185 129 / 0.1);--tw-shadow:var(--tw-shadow-colored)}.shadow-violet-500\/10{--tw-shadow-color:rgb(139 92 246 / 0.1);--tw-shadow:var(--tw-shadow-colored)}.shadow-brand-500\/10{--tw-shadow-color:rgb(139 92 246 / 0.1);--tw-shadow:var(--tw-shadow-colored)}.shadow-brand-600\/20{--tw-shadow-color:rgb(124 58 237 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.ring-1{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-white\/10{--tw-ring-color:rgb(255 255 255 / 0.1)}.blur-2xl{--tw-blur:blur(40px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.blur-xl{--tw-blur:blur(24px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-\[0_0_16px_rgba\(168\2c 85\2c 247\2c 0\.7\)\]{--tw-drop-shadow:drop-shadow(0 0 16px rgba(168,85,247,0.7));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-md{--tw-drop-shadow:drop-shadow(0 4px 3px rgb(0 0 0 / 0.07)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.06));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-\[0_0_10px_rgba\(168\2c 85\2c 247\2c 0\.45\)\]{--tw-drop-shadow:drop-shadow(0 0 10px rgba(168,85,247,0.45));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-\[0_0_12px_rgba\(168\2c 85\2c 247\2c 0\.5\)\]{--tw-drop-shadow:drop-shadow(0 0 12px rgba(168,85,247,0.5));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-\[0_0_18px_rgba\(168\2c 85\2c 247\2c 0\.5\)\]{--tw-drop-shadow:drop-shadow(0 0 18px rgba(168,85,247,0.5));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-lg{--tw-drop-shadow:drop-shadow(0 10px 8px rgb(0 0 0 / 0.04)) drop-shadow(0 4px 3px rgb(0 0 0 / 0.1));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-xl{--tw-backdrop-blur:blur(24px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-500{transition-duration:500ms}.duration-300{transition-duration:300ms}.duration-700{transition-duration:700ms}.duration-\[12s\]{transition-duration:12s}.ease-out{transition-timing-function:cubic-bezier(0, 0, 0.2, 1)}.selection\:bg-brand-500\/30 *::selection{background-color:rgb(139 92 246 / 0.3)}.selection\:text-brand-200 *::selection{--tw-text-opacity:1;color:rgb(221 214 254 / var(--tw-text-opacity, 1))}.selection\:bg-brand-500\/30::selection{background-color:rgb(139 92 246 / 0.3)}.selection\:text-brand-200::selection{--tw-text-opacity:1;color:rgb(221 214 254 / var(--tw-text-opacity, 1))}.placeholder\:text-zinc-600::placeholder{--tw-text-opacity:1;color:rgb(82 82 91 / var(--tw-text-opacity, 1))}.focus-within\:border-brand-500:focus-within{--tw-border-opacity:1;border-color:rgb(139 92 246 / var(--tw-border-opacity, 1))}.focus-within\:ring-2:focus-within{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus-within\:ring-brand-500\/50:focus-within{--tw-ring-color:rgb(139 92 246 / 0.5)}.hover\:-translate-y-1:hover{--tw-translate-y:-0.25rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-blue-500\/40:hover{border-color:rgb(59 130 246 / 0.4)}.hover\:border-brand-500\/40:hover{border-color:rgb(139 92 246 / 0.4)}.hover\:border-zinc-700:hover{--tw-border-opacity:1;border-color:rgb(63 63 70 / var(--tw-border-opacity, 1))}.hover\:border-zinc-800:hover{--tw-border-opacity:1;border-color:rgb(39 39 42 / var(--tw-border-opacity, 1))}.hover\:bg-zinc-800:hover{--tw-bg-opacity:1;background-color:rgb(39 39 42 / var(--tw-bg-opacity, 1))}.hover\:bg-brand-500:hover{--tw-bg-opacity:1;background-color:rgb(139 92 246 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/5:hover{background-color:rgb(255 255 255 / 0.05)}.hover\:bg-zinc-900\/50:hover{background-color:rgb(24 24 27 / 0.5)}.hover\:bg-zinc-900\/80:hover{background-color:rgb(24 24 27 / 0.8)}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:text-brand-400:hover{--tw-text-opacity:1;color:rgb(167 139 250 / var(--tw-text-opacity, 1))}.hover\:text-brand-500:hover{--tw-text-opacity:1;color:rgb(139 92 246 / var(--tw-text-opacity, 1))}.hover\:text-brand-300:hover{--tw-text-opacity:1;color:rgb(196 181 253 / var(--tw-text-opacity, 1))}.hover\:opacity-100:hover{opacity:1}.hover\:brightness-110:hover{--tw-brightness:brightness(1.1);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.focus\:border-brand-500:focus{--tw-border-opacity:1;border-color:rgb(139 92 246 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-90:active{--tw-scale-x:.9;--tw-scale-y:.9;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.98\]:active{--tw-scale-x:0.98;--tw-scale-y:0.98;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:bg-white\/10:active{background-color:rgb(255 255 255 / 0.1)}.group:focus-within .group-focus-within\:text-brand-400{--tw-text-opacity:1;color:rgb(167 139 250 / var(--tw-text-opacity, 1))}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:text-brand-400{--tw-text-opacity:1;color:rgb(167 139 250 / var(--tw-text-opacity, 1))}.group:hover .group-hover\:text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:block{display:block}.sm\:flex{display:flex}.sm\:inline-flex{display:inline-flex}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:gap-3{gap:0.75rem}}@media (min-width: 768px){.md\:block{display:block}.md\:flex{display:flex}.md\:hidden{display:none}.md\:h-\[480px\]{height:480px}.md\:max-w-md{max-width:28rem}.md\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.md\:gap-8{gap:2rem}.md\:p-12{padding:3rem}.md\:text-base{font-size:1rem;line-height:1.5rem}.md\:text-5xl{font-size:3rem;line-height:1}}@media (min-width: 1024px){.lg\:flex{display:flex}.lg\:w-1\/4{width:25%}.lg\:w-3\/4{width:75%}.lg\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}}</style>
+</head>
+<body class="flex flex-col min-h-screen antialiased selection:bg-brand-500/30 selection:text-brand-200 overflow-x-hidden">
+
+    <!-- Global Fullscreen Initial Preloader Animation (Screen-Bounded) -->
+    <div id="app-preloader" class="fixed inset-0 w-full h-full h-[100dvh] z-[9999] flex flex-col items-center justify-center bg-[#030303] overflow-hidden select-none transition-all duration-500 ease-out">
+        <div class="relative flex items-center justify-center pointer-events-none">
+            <!-- Pulsing Ambient Aura Glows (Contained) -->
+            <div class="absolute w-36 h-36 rounded-full bg-brand-600/25 blur-2xl animate-pulse"></div>
+            <div class="absolute w-24 h-24 rounded-full bg-fuchsia-500/20 blur-xl animate-ping opacity-60" style="animation-duration: 2.4s;"></div>
+
+            <!-- Rotating Outer Cyber Orbit Ring -->
+            <div class="w-24 h-24 rounded-full border-2 border-dashed border-brand-500/30 animate-spin" style="animation-duration: 9s;"></div>
+            
+            <!-- Dual Accent Neon Spinner Ring -->
+            <div class="absolute w-16 h-16 rounded-full border-2 border-t-brand-500 border-r-transparent border-b-fuchsia-500 border-l-transparent animate-spin" style="animation-duration: 1.1s;"></div>
+
+            <!-- Central Brand Emblem with Neon Glow -->
+            <div class="absolute w-12 h-12 rounded-2xl flex items-center justify-center text-white drop-shadow-[0_0_16px_rgba(168,85,247,0.7)]">
+                <img src="logo.png" alt="Anime4All" class="w-12 h-12 object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <svg viewBox="0 0 100 100" class="w-12 h-12 hidden" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="p-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#c084fc"/>
+                            <stop offset="50%" stop-color="#9333ea"/>
+                            <stop offset="100%" stop-color="#581c87"/>
+                        </linearGradient>
+                        <linearGradient id="p-play" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#38bdf8"/>
+                            <stop offset="100%" stop-color="#0284c7"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M50 12C47 12 43 15 41 21L18 75C15 80 18 85 24 85C28 85 32 82 34 78L42 60C45 54 52 51 58 53L64 55C69 57 73 53 74 48C75 43 72 38 67 36L55 30L50 12Z" fill="url(#p-grad-1)"/>
+                    <path d="M50 12L56 22L77 75C80 81 85 84 88 81C91 78 89 73 86 67L59 19C57 14 54 12 50 12Z" fill="#a855f7"/>
+                    <path d="M50 36L61 44L57 56L43 56L39 44L50 36Z" fill="#0d0b14" stroke="#c084fc" stroke-width="1.5"/>
+                    <polygon points="47,44 56,49.5 47,55" fill="url(#p-play)"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Animated Typography & Progress Indicator -->
+        <div class="mt-6 flex flex-col items-center gap-2.5 max-w-[90vw] text-center pointer-events-none">
+            <div class="flex items-center gap-1.5 text-xl font-black tracking-tight text-white drop-shadow-md">
+                <span>Anime</span><span class="text-brand-500">4All</span>
+                <span class="text-[9px] bg-brand-500/15 text-brand-400 border border-brand-500/30 font-black rounded-md px-2 py-0.5 ml-1 tracking-wider uppercase">PREMIUM</span>
+            </div>
+            
+            <!-- Moving Energy Beam -->
+            <div class="w-44 max-w-[80vw] h-1 bg-zinc-900 rounded-full overflow-hidden relative border border-zinc-800/80 shadow-inner">
+                <div class="preloader-bar absolute top-0 bottom-0 bg-gradient-to-r from-brand-600 via-fuchsia-400 to-brand-400 rounded-full"></div>
+            </div>
+
+            <span class="text-[10px] font-bold text-zinc-500 tracking-widest uppercase animate-pulse">
+                Entering Stream Gateway...
+            </span>
+        </div>
+    </div>
+
+    <!-- Focus Dimming Backdrop Overlay -->
+    <div id="focus-overlay" onclick="toggleFocusMode(false)"></div>
+
+    <!-- Notification Toasts Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[200] flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Global YouTube Trailer Modal -->
+    <div id="trailer-modal" class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md hidden fade-in">
+        <div class="relative bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-4xl overflow-hidden shadow-2xl">
+            <div class="p-4 border-b border-zinc-800 flex justify-between items-center bg-zinc-900/40">
+                <h3 class="text-white font-bold flex items-center gap-2 text-sm md:text-base">
+                    <i data-lucide="video" class="w-5 h-5 text-red-500"></i> <span id="trailer-modal-title">Watch Trailer</span>
+                </h3>
+                <button onclick="closeTrailerModal()" class="p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-lg transition-all active:scale-90">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="relative w-full aspect-video bg-black">
+                <iframe id="trailer-iframe" src="" class="absolute top-0 left-0 w-full h-full" frameBorder="0" allow="autoplay; encrypted-media; gyroscope" allowFullScreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Keyboard Shortcut Guide Modal -->
+    <div id="shortcuts-modal" class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden fade-in">
+        <div class="bg-panelBg border border-borderLine rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-borderLine pb-3">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="keyboard" class="text-brand-400 w-5 h-5"></i> Keyboard Shortcuts
+                </h3>
+                <button onclick="toggleShortcutsModal(false)" class="p-1 hover:bg-zinc-800 rounded-lg text-zinc-400 hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-sm">
+                <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
+                    <span class="text-zinc-400">Search Hub</span>
+                    <kbd class="px-2 py-1 bg-zinc-900 border border-zinc-800 rounded text-[11px] font-mono text-zinc-300 shadow-sm">/</kbd>
+                </div>
+                <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
+                    <span class="text-zinc-400">Previous Episode</span>
+                    <kbd class="px-2 py-1 bg-zinc-900 border border-zinc-800 rounded text-[11px] font-mono text-zinc-300 shadow-sm">Left Arrow</kbd>
+                </div>
+                <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
+                    <span class="text-zinc-400">Next Episode</span>
+                    <kbd class="px-2 py-1 bg-zinc-900 border border-zinc-800 rounded text-[11px] font-mono text-zinc-300 shadow-sm">Right Arrow</kbd>
+                </div>
+                <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
+                    <span class="text-zinc-400">Toggle Lights Out (Focus)</span>
+                    <kbd class="px-2 py-1 bg-zinc-900 border border-zinc-800 rounded text-[11px] font-mono text-zinc-300 shadow-sm">F</kbd>
+                </div>
+                <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
+                    <span class="text-zinc-400">Toggle Theater Mode</span>
+                    <kbd class="px-2 py-1 bg-zinc-900 border border-zinc-800 rounded text-[11px] font-mono text-zinc-300 shadow-sm">T</kbd>
+                </div>
+                <div class="flex justify-between items-center py-1.5">
+                    <span class="text-zinc-400">Close Panels / Go Back</span>
+                    <kbd class="px-2 py-1 bg-zinc-900 border border-zinc-800 rounded text-[11px] font-mono text-zinc-300 shadow-sm">Esc</kbd>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Navigation -->
+    <nav class="sticky top-0 z-50 bg-darkBg/95 backdrop-blur-md border-b border-borderLine transition-all">
+        <div class="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4 md:gap-8">
+                <!-- Mobile Menu Toggle -->
+                <button onclick="toggleMobileMenu()" class="md:hidden text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-white/5 transition-all active:scale-95">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+                
+                <!-- Logo -->
+                <div class="flex items-center gap-2.5 cursor-pointer group active:scale-95 transition-transform" onclick="navigateTo('')">
+                    <div class="relative w-9 h-9 flex-shrink-0 flex items-center justify-center">
+                        <img src="logo.png" alt="Anime4All" class="w-9 h-9 object-contain drop-shadow-[0_0_12px_rgba(168,85,247,0.5)] group-hover:scale-105 transition-transform" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="w-9 h-9 rounded-xl hidden items-center justify-center drop-shadow-[0_0_10px_rgba(168,85,247,0.45)] group-hover:scale-105 transition-transform">
+                            <svg viewBox="0 0 100 100" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="nav-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#c084fc"/>
+                                        <stop offset="50%" stop-color="#9333ea"/>
+                                        <stop offset="100%" stop-color="#581c87"/>
+                                    </linearGradient>
+                                    <linearGradient id="nav-play" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#38bdf8"/>
+                                        <stop offset="100%" stop-color="#0284c7"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M50 12C47 12 43 15 41 21L18 75C15 80 18 85 24 85C28 85 32 82 34 78L42 60C45 54 52 51 58 53L64 55C69 57 73 53 74 48C75 43 72 38 67 36L55 30L50 12Z" fill="url(#nav-grad-1)"/>
+                                <path d="M50 12L56 22L77 75C80 81 85 84 88 81C91 78 89 73 86 67L59 19C57 14 54 12 50 12Z" fill="#a855f7"/>
+                                <path d="M50 36L61 44L57 56L43 56L39 44L50 36Z" fill="#0d0b14" stroke="#c084fc" stroke-width="1.5"/>
+                                <polygon points="47,44 56,49.5 47,55" fill="url(#nav-play)"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <span class="text-lg font-bold tracking-tight hidden sm:block">Anime<span class="text-brand-500">4All</span> <span class="text-[10px] bg-brand-500/15 text-brand-400 border border-brand-500/30 font-black rounded-md px-1.5 py-0.5 ml-1 select-none">PREMIUM</span></span>
+                </div>
+
+                <!-- Direct APK Download & External Links -->
+                <div id="external-apk-links" class="hidden lg:flex items-center gap-2 border-l border-zinc-800 pl-4 ml-1">
+                    <!-- Smartphone Direct APK Download Button -->
+                    <a href="Anime4All-v1.0.0-smartphone.apk" download
+                       class="px-2.5 py-1.5 bg-gradient-to-r from-brand-600 to-fuchsia-600 hover:brightness-110 text-white text-[11px] font-black rounded-lg shadow-lg shadow-brand-500/20 transition-all flex items-center gap-1.5 active:scale-95 tracking-wide border border-white/10" 
+                       title="Download Anime4All Smartphone App">
+                        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> PHONE APK
+                    </a>
+
+                    <!-- Android TV Direct APK Download Button -->
+                    <a href="Anime4All-v1.0.0-android-tv.apk" download
+                       class="px-2.5 py-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:brightness-110 text-white text-[11px] font-black rounded-lg shadow-lg shadow-blue-500/20 transition-all flex items-center gap-1.5 active:scale-95 tracking-wide border border-white/10" 
+                       title="Download Anime4All Android TV App">
+                        <i data-lucide="tv" class="w-3.5 h-3.5"></i> TV APK
+                    </a>
+
+                    <a href="http://openworld4all.gt.tc" target="_blank" class="px-2.5 py-1.5 bg-gradient-to-r from-emerald-600 to-cyan-600 hover:brightness-110 text-white text-[11px] font-black rounded-lg shadow-lg shadow-emerald-500/10 transition-all flex items-center gap-1.5 active:scale-95 tracking-wide border border-white/10">
+                        <i data-lucide="globe" class="w-3.5 h-3.5"></i> OPENWORLD4All
+                    </a>
+                    <a href="https://retrostream.gt.tc" target="_blank" class="px-2.5 py-1.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:brightness-110 text-white text-[11px] font-black rounded-lg shadow-lg shadow-violet-500/10 transition-all flex items-center gap-1.5 active:scale-95 tracking-wide border border-white/10">
+                        <i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i> RETROSTREAM
+                    </a>
+                </div>
+
+                <!-- Desktop Navigation Options -->
+                <div class="hidden md:flex gap-1 bg-zinc-900/50 p-1 rounded-full border border-zinc-800/85" id="desktop-nav">
+                    <button onclick="navigateTo('')" id="nav-home" class="nav-btn px-4 py-1.5 text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/5 rounded-full transition-all active:scale-95">Home</button>
+                    <button onclick="navigateTo('category/Movies')" id="nav-movies" class="nav-btn px-4 py-1.5 text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/5 rounded-full transition-all active:scale-95">Movies</button>
+                    <button onclick="navigateTo('category/TV Series')" id="nav-tv" class="nav-btn px-4 py-1.5 text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/5 rounded-full transition-all active:scale-95">Series</button>
+                    <button onclick="navigateTo('category/Most Popular')" id="nav-popular" class="nav-btn px-4 py-1.5 text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/5 rounded-full transition-all active:scale-95">Popular</button>
+                    <button onclick="navigateTo('watchlist')" id="nav-watchlist" class="nav-btn px-4 py-1.5 text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/5 rounded-full transition-all active:scale-95 flex items-center gap-1"><i data-lucide="bookmark" class="w-3.5 h-3.5 text-brand-400"></i> Watchlist</button>
+                    <button onclick="navigateTo('journal')" id="nav-journal" class="nav-btn px-4 py-1.5 text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/5 rounded-full transition-all active:scale-95 flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5 text-emerald-400"></i> Notebook</button>
+                </div>
+            </div>
+
+            <!-- Search Area -->
+            <div class="flex-grow max-w-sm md:max-w-md relative z-50 ml-auto" id="search-container">
+                <div class="group flex shadow-lg rounded-full overflow-hidden bg-zinc-900/40 border border-zinc-800 focus-within:ring-2 focus-within:ring-brand-500/50 focus-within:border-brand-500 transition-all items-center">
+                    <div class="pl-3.5 flex items-center text-zinc-500 group-focus-within:text-brand-400">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                    </div>
+                    <input type="text" id="search-input" placeholder="Type to search... (Press /)" 
+                           class="w-full bg-transparent text-zinc-200 py-2 px-3 focus:outline-none placeholder:text-zinc-600 text-sm h-10" 
+                           autocomplete="off">
+                    
+                    <!-- Clear Button -->
+                    <button id="search-clear" onclick="clearSearch()" class="hidden p-2 text-zinc-500 hover:text-white transition-colors" title="Clear search">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+
+                    <!-- Advanced Filters Toggle -->
+                    <button id="filter-btn" onclick="toggleFilters(event)" class="px-3 border-l border-zinc-800 text-zinc-500 hover:text-brand-400 hover:bg-white/5 transition-colors h-full active:bg-white/10 animate-pulse" title="Advanced filters">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Live Search Suggestions -->
+                <div id="search-suggestions" class="absolute top-full left-0 right-0 mt-2 bg-panelBg border border-borderLine rounded-xl shadow-2xl overflow-hidden hidden ring-1 ring-white/10"></div>
+
+                <!-- Filtering Selection Overlay Panel -->
+                <div id="filter-panel" class="absolute top-full right-0 mt-2 w-72 bg-panelBg border border-borderLine rounded-xl shadow-2xl p-4 hidden ring-1 ring-white/10 backdrop-blur-xl">
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div class="col-span-2">
+                            <label class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1 block">Genre</label>
+                            <select id="filter-genre" class="w-full bg-darkBg border border-zinc-800 text-zinc-300 rounded-lg px-2 py-1.5 text-sm outline-none focus:border-brand-500">
+                                <option value="">Any Genre</option>
+                                <option value="Action">Action</option><option value="Adventure">Adventure</option><option value="Comedy">Comedy</option>
+                                <option value="Drama">Drama</option><option value="Fantasy">Fantasy</option><option value="Romance">Romance</option>
+                                <option value="Sci-Fi">Sci-Fi</option><option value="Slice of Life">Slice of Life</option><option value="Sports">Sports</option>
+                                <option value="Supernatural">Supernatural</option><option value="Thriller">Thriller</option><option value="Mystery">Mystery</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1 block">Season</label>
+                            <select id="filter-season" class="w-full bg-darkBg border border-zinc-800 text-zinc-300 rounded-lg px-2 py-1.5 text-sm outline-none focus:border-brand-500">
+                                <option value="">Any</option>
+                                <option value="WINTER">Winter</option><option value="SPRING">Spring</option>
+                                <option value="SUMMER">Summer</option><option value="FALL">Fall</option>
+                            </select>
+                        </div>
+                         <div>
+                            <label class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1 block">Year</label>
+                            <select id="filter-year" class="w-full bg-darkBg border border-zinc-800 text-zinc-300 rounded-lg px-2 py-1.5 text-sm outline-none focus:border-brand-500">
+                                <option value="">Any</option>
+                            </select>
+                        </div>
+                        <div class="col-span-2">
+                            <label class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1 block">Format</label>
+                            <select id="filter-format" class="w-full bg-darkBg border border-zinc-800 text-zinc-300 rounded-lg px-2 py-1.5 text-sm outline-none focus:border-brand-500">
+                                <option value="">Any Format</option>
+                                <option value="TV">TV Show</option><option value="MOVIE">Movie</option><option value="OVA">OVA</option><option value="SPECIAL">Special</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-3 border-t border-zinc-850">
+                        <button onclick="toggleFilters(event)" class="px-3 py-1.5 text-xs font-medium text-zinc-400 hover:text-white active:scale-95 transition-transform">Cancel</button>
+                        <button onclick="applyFilters()" class="px-4 py-1.5 bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold rounded-lg transition-colors shadow-lg shadow-brand-500/20 active:scale-95">Apply Filters</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Global Keyboard Info Trigger -->
+            <button onclick="toggleShortcutsModal(true)" class="hidden sm:flex items-center justify-center p-2 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-white active:scale-90 transition-transform" title="Shortcut Hotkeys">
+                <i data-lucide="keyboard" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- TV & Quick Access Action Bar (Always visible on Smart TVs, Android TV, Tizen, FireTV, and screens < 1024px) -->
+    <div id="tv-quick-bar" class="w-full bg-zinc-950/95 border-b border-zinc-800/80 py-2.5 px-4 flex items-center justify-center gap-2 sm:gap-3 flex-wrap z-40 backdrop-blur-md">
+        <span class="text-[10px] font-extrabold text-zinc-500 uppercase tracking-widest hidden sm:inline-flex items-center gap-1 mr-1 select-none">
+            <i data-lucide="download-cloud" class="w-3.5 h-3.5 text-brand-400"></i> DIRECT DOWNLOADS:
+        </span>
+        <a href="Anime4All-v1.0.0-android-tv.apk" download
+           class="px-3 py-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:brightness-110 text-white text-xs font-black rounded-lg shadow-lg shadow-blue-500/20 transition-all flex items-center gap-1.5 active:scale-95 tracking-wide border border-white/10"
+           title="Download Android TV App">
+            <i data-lucide="tv" class="w-3.5 h-3.5"></i> ANDROID TV APK
+        </a>
+        <a href="Anime4All-v1.0.0-smartphone.apk" download
+           class="px-3 py-1.5 bg-gradient-to-r from-brand-600 to-fuchsia-600 hover:brightness-110 text-white text-xs font-black rounded-lg shadow-lg shadow-brand-500/20 transition-all flex items-center gap-1.5 active:scale-95 tracking-wide border border-white/10"
+           title="Download Smartphone App">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> PHONE APK
+        </a>
+        <a href="http://openworld4all.gt.tc" target="_blank"
+           class="px-3 py-1.5 bg-gradient-to-r from-emerald-600 to-cyan-600 hover:brightness-110 text-white text-xs font-black rounded-lg shadow-lg shadow-emerald-500/10 transition-all flex items-center gap-1.5 active:scale-95 tracking-wide border border-white/10">
+            <i data-lucide="globe" class="w-3.5 h-3.5"></i> OPENWORLD4All
+        </a>
+        <a href="https://retrostream.gt.tc" target="_blank"
+           class="px-3 py-1.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:brightness-110 text-white text-xs font-black rounded-lg shadow-lg shadow-violet-500/10 transition-all flex items-center gap-1.5 active:scale-95 tracking-wide border border-white/10">
+            <i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i> RETROSTREAM
+        </a>
+    </div>
+
+    <!-- Mobile Screen Drawer Menu -->
+    <div id="mobile-menu" class="fixed inset-0 z-[60] bg-zinc-950/98 backdrop-blur-xl hidden flex-col items-center justify-center fade-in">
+        <button onclick="toggleMobileMenu()" class="absolute top-6 right-6 p-2 text-zinc-400 hover:text-white bg-zinc-900 rounded-full border border-zinc-800 active:scale-90 transition-transform">
+            <i data-lucide="x"></i>
+        </button>
+        <div class="flex flex-col gap-6 text-center items-center">
+            <!-- Mobile Drawer Logo Emblem -->
+            <div class="flex flex-col items-center gap-2 mb-1 cursor-pointer" onclick="navigateTo('')">
+                <img src="logo.png" alt="Anime4All" class="w-14 h-14 object-contain drop-shadow-[0_0_18px_rgba(168,85,247,0.5)]" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <div class="w-14 h-14 hidden">
+                    <svg viewBox="0 0 100 100" class="w-14 h-14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M50 12C47 12 43 15 41 21L18 75C15 80 18 85 24 85C28 85 32 82 34 78L42 60C45 54 52 51 58 53L64 55C69 57 73 53 74 48C75 43 72 38 67 36L55 30L50 12Z" fill="#9333ea"/>
+                        <path d="M50 12L56 22L77 75C80 81 85 84 88 81C91 78 89 73 86 67L59 19C57 14 54 12 50 12Z" fill="#a855f7"/>
+                        <path d="M50 36L61 44L57 56L43 56L39 44L50 36Z" fill="#0d0b14" stroke="#c084fc" stroke-width="1.5"/>
+                        <polygon points="47,44 56,49.5 47,55" fill="#38bdf8"/>
+                    </svg>
+                </div>
+                <div class="text-lg font-black tracking-tight text-white">
+                    <span>Anime</span><span class="text-brand-500">4All</span>
+                    <span class="text-[8px] bg-brand-500/15 text-brand-400 border border-brand-500/30 font-black rounded-md px-1.5 py-0.5 ml-1 uppercase">PREMIUM</span>
+                </div>
+            </div>
+
+            <button onclick="navigateTo('')" class="text-2xl font-bold text-white hover:text-brand-500 transition-colors active:scale-95">Home</button>
+            <button onclick="navigateTo('category/Movies')" class="text-2xl font-bold text-white hover:text-brand-500 transition-colors active:scale-95">Movies</button>
+            <button onclick="navigateTo('category/TV Series')" class="text-2xl font-bold text-white hover:text-brand-500 transition-colors active:scale-95">TV Series</button>
+            <button onclick="navigateTo('category/Most Popular')" class="text-2xl font-bold text-white hover:text-brand-500 transition-colors active:scale-95">Popular</button>
+            <button onclick="navigateTo('watchlist')" class="text-2xl font-bold text-brand-400 hover:text-white transition-colors active:scale-95 flex items-center justify-center gap-2"><i data-lucide="bookmark" class="w-6 h-6"></i> Watchlist</button>
+            <button onclick="navigateTo('journal')" class="text-2xl font-bold text-emerald-400 hover:text-white transition-colors active:scale-95 flex items-center justify-center gap-2"><i data-lucide="book-open" class="w-6 h-6"></i> Notebook</button>
+            
+            <div class="w-16 h-px bg-zinc-800 mx-auto my-1"></div>
+            
+            <!-- Mobile Drawer Direct APK Download & External Links -->
+            <div class="flex flex-col gap-2.5 mt-1">
+                <a href="Anime4All-v1.0.0-smartphone.apk" download class="w-64 py-2.5 mx-auto bg-gradient-to-r from-brand-600 to-fuchsia-600 hover:brightness-110 text-white text-sm font-black rounded-xl transition-all active:scale-95 flex items-center justify-center gap-2 shadow-lg shadow-brand-500/20 border border-white/10">
+                    <i data-lucide="smartphone" class="w-4 h-4"></i> Download Smartphone APK
+                </a>
+                <a href="Anime4All-v1.0.0-android-tv.apk" download class="w-64 py-2.5 mx-auto bg-gradient-to-r from-blue-600 to-indigo-600 hover:brightness-110 text-white text-sm font-black rounded-xl transition-all active:scale-95 flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20 border border-white/10">
+                    <i data-lucide="tv" class="w-4 h-4"></i> Download Android TV APK
+                </a>
+                <a href="http://openworld4all.gt.tc" target="_blank" class="w-64 py-2 mx-auto bg-zinc-900/80 hover:bg-zinc-850 border border-emerald-500/30 text-emerald-400 text-xs font-bold rounded-xl transition-all active:scale-95 flex items-center justify-center gap-2">
+                    <i data-lucide="globe" class="w-3.5 h-3.5"></i> OPENWORLD4All
+                </a>
+                <a href="https://retrostream.gt.tc" target="_blank" class="w-64 py-2 mx-auto bg-zinc-900/80 hover:bg-zinc-850 border border-violet-500/30 text-violet-400 text-xs font-bold rounded-xl transition-all active:scale-95 flex items-center justify-center gap-2">
+                    <i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i> RETROSTREAM
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <main id="app-content" class="container mx-auto px-4 py-6 flex-grow fade-in min-h-[60vh] relative">
+        <!-- Injected asynchronously -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-zinc-900 bg-zinc-950/80 py-10 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <div class="flex items-center justify-center gap-2 mb-4 opacity-80 hover:opacity-100 transition-opacity">
+                <img src="logo.png" alt="Anime4All" class="w-6 h-6 object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+                <div class="w-6 h-6 hidden items-center justify-center">
+                    <svg viewBox="0 0 100 100" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M50 12L84 84H64L50 52L36 84H16L50 12Z" fill="#a855f7"/>
+                        <polygon points="46,45 57,51 46,57" fill="#38bdf8"/>
+                    </svg>
+                </div>
+                <span class="text-lg font-bold text-zinc-300">Anime<span class="text-brand-500">4All</span> <span class="text-xs text-zinc-500 font-medium">v2.5 Secure PHP</span></span>
+            </div>
+
+            <!-- Direct APK Links in Footer -->
+            <div class="mb-5 flex items-center justify-center gap-3 flex-wrap">
+                <a href="Anime4All-v1.0.0-smartphone.apk" download class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-brand-500/40 text-xs font-bold transition-all shadow-sm active:scale-95">
+                    <i data-lucide="smartphone" class="w-4 h-4 text-brand-400"></i> Smartphone APK
+                </a>
+                <a href="Anime4All-v1.0.0-android-tv.apk" download class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-blue-500/40 text-xs font-bold transition-all shadow-sm active:scale-95">
+                    <i data-lucide="tv" class="w-4 h-4 text-blue-400"></i> Android TV APK
+                </a>
+            </div>
+
+            <p class="text-zinc-500 text-sm max-w-xl mx-auto leading-relaxed">
+                Anime4All is a cinematic discovery and cataloging platform powered by a secure PHP backend API proxy. Streaming embeds are rendered dynamically via third-party providers. We do not host resources directly on our environments.
+            </p>
+            <p class="text-zinc-600 text-xs mt-6 font-medium">
+                &copy; <span id="year"></span> Anime4All. Powered by fans, for fans worldwide. 
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // API Proxy Endpoints with Direct GraphQL Fallback
+        const PROXY_API_URL = 'https://graphql.anilist.co';
+        const FALLBACK_API_URL = 'https://graphql.anilist.co';
+
+        // Smart TV Browser Detector (Android TV, Tizen, webOS, Silk, Apple TV, JioFiber/JioPages STB, etc.)
+        const isTVBrowser = /TV|SmartTV|GoogleTV|Android.*TV|AppleTV|HbbTV|NetCast|Tizen|webOS|Silk|AFT|CrKey|BRAVIA|Roku|JioPages|JioSTB|Insignia/i.test(navigator.userAgent) 
+            || (window.innerWidth >= 900 && window.innerHeight <= 650 && !('ontouchstart' in window));
+
+        if (isTVBrowser) {
+            document.documentElement.classList.add('is-tv');
+        }
+
+        // Safe storage wrapper to prevent sandbox security crashes
+        const safeStorage = {
+            getItem(key) {
+                try {
+                    return localStorage.getItem(key);
+                } catch (e) {
+                    return null;
+                }
+            },
+            setItem(key, value) {
+                try {
+                    localStorage.setItem(key, value);
+                } catch (e) {}
+            }
+        };
+
+        // High-Speed Memory Cache with Max Size Pruning (Prevents Mobile Memory Leaks)
+        const apiCache = new Map();
+        function setApiCache(key, val) {
+            if (apiCache.size > 100) {
+                const firstKey = apiCache.keys().next().value;
+                apiCache.delete(firstKey);
+            }
+            apiCache.set(key, val);
+        }
+
+        // --- State Management ---
+        const state = {
+            view: 'home',
+            history: JSON.parse(safeStorage.getItem('anime4all_history')) || {},
+            historyOrder: JSON.parse(safeStorage.getItem('anime4all_history_order')) || [],
+            historyTimestamps: JSON.parse(safeStorage.getItem('anime4all_history_timestamps')) || {},
+            watchlist: JSON.parse(safeStorage.getItem('anime4all_watchlist_extended')) || JSON.parse(safeStorage.getItem('anime4all_watchlist')) || {}, // Back-compat
+            notes: JSON.parse(safeStorage.getItem('anime4all_notes')) || {},
+            currentAnime: null,
+            player: { episode: 1, lang: 'sub', rangeStart: 1, server: 'megaplay', theater: false, focus: false },
+            search: { page: 1, hasNextPage: false, variables: {}, isEpisodes: false },
+            watchlistFilter: 'all' // 'all', 'watching', 'planning', 'completed'
+        };
+
+        // Initialize historyOrder if empty but history exists
+        if ((!state.historyOrder || state.historyOrder.length === 0) && Object.keys(state.history).length > 0) {
+            state.historyOrder = Object.keys(state.history).map(Number);
+        }
+
+        // Populated Years in Advanced Filtering Panel & Dynamic Footer Year
+        const currentY = new Date().getFullYear();
+        const yearElem = document.getElementById('year');
+        if (yearElem) yearElem.innerText = currentY;
+
+        const yearSelect = document.getElementById('filter-year');
+        if (yearSelect) {
+            for(let i=0; i<30; i++) {
+                const opt = document.createElement('option');
+                opt.value = currentY - i;
+                opt.innerText = currentY - i;
+                yearSelect.appendChild(opt);
+            }
+        }
+
+        // Global Preloader Dismissal Handler
+        let isInitialPreloaderDismissed = false;
+        function hideInitialLoader() {
+            if (isInitialPreloaderDismissed) return;
+            isInitialPreloaderDismissed = true;
+            const loader = document.getElementById('app-preloader');
+            if (loader) {
+                loader.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    try { loader.remove(); } catch(e) {}
+                }, 600);
+            }
+        }
+
+        // Fail-safe timeout: Dismiss preloader after 3.5s even on slower mobile networks
+        setTimeout(hideInitialLoader, 3500);
+
+        // Custom Confirmation dialog (replaces blocking raw window confirm)
+        function showConfirmModal(title, text, onConfirm) {
+            const prevModal = document.getElementById('custom-confirm-modal');
+            if (prevModal) prevModal.remove();
+
+            const modal = document.createElement('div');
+            modal.id = 'custom-confirm-modal';
+            modal.className = 'fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm fade-in';
+            modal.innerHTML = `
+                <div class="bg-panelBg border border-borderLine rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4 transform transition-all scale-100">
+                    <div class="flex items-start gap-4">
+                        <div class="p-3 bg-red-500/10 text-red-400 border border-red-500/20 rounded-xl flex-shrink-0">
+                            <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">${title}</h3>
+                            <p class="text-sm text-zinc-400 mt-1 leading-relaxed">${text}</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-3 pt-2">
+                        <button onclick="document.getElementById('custom-confirm-modal').remove()" class="px-4 py-2 text-xs font-semibold text-zinc-400 hover:text-white bg-zinc-900 border border-zinc-800 rounded-xl transition-colors">Cancel</button>
+                        <button id="modal-confirm-btn" class="px-4 py-2 text-xs font-bold text-white bg-red-600 hover:bg-red-500 rounded-xl transition-all shadow-lg shadow-red-600/20 active:scale-95">Confirm Action</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            if (window.lucide) lucide.createIcons();
+            
+            document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+                onConfirm();
+                modal.remove();
+            });
+        }
+
+        // Premium Custom Notification Toast system
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `fade-in flex items-center gap-3 px-4 py-3 rounded-xl border shadow-2xl text-sm font-medium transition-all duration-300 bg-zinc-950 border-zinc-800 text-zinc-100 relative pointer-events-auto`;
+            
+            let icon = '';
+            if (type === 'success') {
+                toast.classList.add('border-emerald-500/30', 'shadow-emerald-500/5');
+                icon = '<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>';
+            } else if (type === 'error') {
+                toast.classList.add('border-rose-500/30', 'shadow-rose-500/5');
+                icon = '<i data-lucide="alert-circle" class="w-5 h-5 text-rose-400"></i>';
+            } else {
+                toast.classList.add('border-brand-500/30', 'shadow-brand-500/5');
+                icon = '<i data-lucide="info" class="w-5 h-5 text-brand-400"></i>';
+            }
+            
+            toast.innerHTML = `
+                ${icon}
+                <div class="flex-1 pr-4 text-zinc-200">${message}</div>
+                <button onclick="this.parentElement.remove()" class="text-zinc-500 hover:text-zinc-200 transition-colors">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            `;
+            
+            container.appendChild(toast);
+            if (window.lucide) lucide.createIcons();
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-x-4');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Native Sandbox Safe Clipboard Copy Fallback
+        window.copyShareLink = (text) => {
+            const input = document.createElement('textarea');
+            input.value = text;
+            input.style.position = 'fixed'; 
+            document.body.appendChild(input);
+            input.select();
+            try {
+                document.execCommand('copy');
+                showToast('Shareable catalog link copied!', 'success');
+            } catch (err) {
+                showToast('Failed to copy catalog link.', 'error');
+            }
+            document.body.removeChild(input);
+        };
+
+        // Modal Helpers for Trailer embedding
+        window.openTrailerModal = (youtubeId, title) => {
+            if (!youtubeId) {
+                showToast("Trailer not found for this title.", "info");
+                return;
+            }
+            document.getElementById('trailer-modal-title').innerText = `Trailer - ${title}`;
+            document.getElementById('trailer-iframe').src = `https://www.youtube.com/embed/${youtubeId}?autoplay=1`;
+            document.getElementById('trailer-modal').classList.remove('hidden');
+        };
+
+        window.closeTrailerModal = () => {
+            document.getElementById('trailer-modal').classList.add('hidden');
+            document.getElementById('trailer-iframe').src = '';
+        };
+
+        window.toggleShortcutsModal = (show) => {
+            const modal = document.getElementById('shortcuts-modal');
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        };
+
+        // Theater and focus mode visual updates
+        window.toggleTheaterMode = () => {
+            state.player.theater = !state.player.theater;
+            const container = document.getElementById('video-player-container');
+            const playerGrid = document.getElementById('player-layout-grid');
+            if (state.player.theater) {
+                container?.classList.remove('max-w-5xl');
+                container?.classList.add('max-w-full', 'w-full');
+                playerGrid?.classList.remove('lg:w-3/4');
+                playerGrid?.classList.add('lg:w-full');
+            } else {
+                container?.classList.add('max-w-5xl');
+                container?.classList.remove('max-w-full', 'w-full');
+                playerGrid?.classList.remove('lg:w-3/4');
+                playerGrid?.classList.remove('lg:w-full');
+            }
+            showToast(state.player.theater ? 'Theater mode activated' : 'Theater mode deactivated', 'info');
+        };
+
+        window.toggleFocusMode = (forceState = null) => {
+            state.player.focus = (forceState !== null) ? forceState : !state.player.focus;
+            if (state.player.focus) {
+                document.body.classList.add('focus-mode');
+            } else {
+                document.body.classList.remove('focus-mode');
+            }
+        };
+
+        // Advanced Multi-Status watchlist controller 
+        window.toggleWatchlistWithStatus = (animeId, status) => {
+            const anime = state.currentAnime;
+            if (!anime) return;
+
+            if (status === 'remove') {
+                delete state.watchlist[animeId];
+                showToast('Removed from Watchlist', 'info');
+            } else {
+                state.watchlist[animeId] = {
+                    id: anime.id,
+                    title: anime.title,
+                    coverImage: anime.coverImage,
+                    format: anime.format,
+                    averageScore: anime.averageScore,
+                    episodes: anime.episodes,
+                    status: status, // 'watching', 'planning', 'completed'
+                    updatedAt: Date.now()
+                };
+                showToast(`Saved as "${status.replace('_', ' ').toUpperCase()}"`, 'success');
+            }
+            safeStorage.setItem('anime4all_watchlist_extended', JSON.stringify(state.watchlist));
+            renderDetailsDOM();
+        };
+
+        // Note Logging helpers
+        window.saveEpisodeNote = (animeId, ep) => {
+            const val = document.getElementById('episode-note-input').value.trim();
+            if(!state.notes[animeId]) state.notes[animeId] = {};
+            state.notes[animeId][ep] = {
+                note: val,
+                updatedAt: Date.now(),
+                animeTitle: state.currentAnime?.title?.english || state.currentAnime?.title?.romaji || 'Anime',
+                coverImage: state.currentAnime?.coverImage?.medium || ''
+            };
+            safeStorage.setItem('anime4all_notes', JSON.stringify(state.notes));
+            showToast(`Logged Episode ${ep} review to local journal!`, 'success');
+        };
+
+        // --- GraphQL Query Engine Structure ---
+        const QUERIES = {
+            HOME: `query ($now: Int, $nextDays: Int) {
+                trending: Page(page: 1, perPage: 12) { media(sort: TRENDING_DESC, type: ANIME, isAdult: false) { id title { romaji english } coverImage { extraLarge large } bannerImage description averageScore episodes format status } }
+                latest: Page(page: 1, perPage: 12) { airingSchedules(airingAt_lesser: $now, sort: TIME_DESC) { episode media { id title { romaji english } coverImage { large } averageScore episodes format isAdult } } }
+                completed: Page(page: 1, perPage: 12) { media(sort: END_DATE_DESC, status: FINISHED, type: ANIME, isAdult: false, format: TV) { id title { romaji english } coverImage { large } averageScore episodes format } }
+                top: Page(page: 1, perPage: 10) { media(sort: SCORE_DESC, type: ANIME, isAdult: false, format: TV) { id title { romaji english } coverImage { medium } averageScore } }
+                schedule: Page(page: 1, perPage: 20) { airingSchedules(airingAt_greater: $now, airingAt_lesser: $nextDays, sort: TIME) { id episode airingAt media { id title { romaji english } isAdult } } }
+            }`,
+            CONTINUE: `query ($ids: [Int]) { Page(page: 1, perPage: 50) { media(id_in: $ids, type: ANIME) { id title { romaji english } coverImage { large } averageScore episodes format } } }`,
+            SEARCH: `query ($search: String, $page: Int, $genre: String, $season: MediaSeason, $year: Int, $format: MediaFormat, $sort: [MediaSort], $status: MediaStatus) { Page(page: $page, perPage: 20) { pageInfo { total lastPage currentPage hasNextPage } media(search: $search, genre: $genre, season: $season, seasonYear: $year, format: $format, sort: $sort, status: $status, type: ANIME, isAdult: false) { id title { romaji english } coverImage { large } averageScore episodes format } } }`,
+            EPISODES: `query ($page: Int, $now: Int) { Page(page: $page, perPage: 50) { pageInfo { total lastPage currentPage hasNextPage } airingSchedules(airingAt_lesser: $now, sort: TIME_DESC) { episode media { id title { romaji english } coverImage { large } averageScore episodes format isAdult } } } }`,
+            DETAILS: `query ($id: Int) { Media(id: $id) { 
+                id
+                title { romaji english native }
+                coverImage { extraLarge large medium }
+                bannerImage
+                description
+                averageScore
+                meanScore
+                popularity
+                favourites
+                trending
+                episodes
+                duration
+                status
+                genres
+                format
+                season
+                seasonYear
+                source
+                startDate { year month day }
+                endDate { year month day }
+                nextAiringEpisode { episode timeUntilAiring }
+                studios(isMain: true) { nodes { name } }
+                trailer { id site }
+                externalLinks { url site }
+                tags { name rank isMediaSpoiler }
+                characters(sort: ROLE, perPage: 12) { edges { role node { name { full } image { medium } } voiceActors(language: JAPANESE) { name { full } image { medium } } } }
+                relations { edges { relationType(version: 2) node { id title { romaji english } format status averageScore coverImage { large } } } }
+                recommendations(perPage: 10, sort: RATING_DESC) { nodes { mediaRecommendation { id title { romaji english } format status averageScore episodes coverImage { large } } } }
+            } }`
+        };
+
+        // Optimized API Engine using Secure PHP Proxy with Client Memory Caching
+        async function fetchAPI(query, variables = {}, retries = 3) {
+            const cacheKey = JSON.stringify({ query, variables });
+            if (apiCache.has(cacheKey)) {
+                return apiCache.get(cacheKey);
+            }
+
+            let url = PROXY_API_URL;
+            let payload = JSON.stringify({ query, variables });
+
+            for (let i = 0; i < retries; i++) {
+                try {
+                    let res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: payload
+                    });
+
+                    if (!res.ok && url === PROXY_API_URL) {
+                        url = FALLBACK_API_URL;
+                        res = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                            body: payload
+                        });
+                    }
+
+                    if (res.status === 429) {
+                        const delay = (res.headers.get('Retry-After') || 1) * 1000;
+                        await new Promise(r => setTimeout(r, delay));
+                        continue;
+                    }
+
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+                    const json = await res.json();
+                    if (json.errors) {
+                        console.error('API Error Response:', json.errors);
+                        return null;
+                    }
+                    
+                    if (json.data) {
+                        setApiCache(cacheKey, json.data);
+                    }
+                    return json.data;
+                } catch (err) {
+                    if (url === PROXY_API_URL) {
+                        url = FALLBACK_API_URL;
+                        continue;
+                    }
+
+                    if (i === retries - 1) {
+                        console.error("All fetch connection attempts failed:", err);
+                        return null;
+                    }
+                    await new Promise(r => setTimeout(r, 1000 * Math.pow(2, i)));
+                }
+            }
+            return null;
+        }
+
+        // Mouse hover prefetching engine for instant page opens
+        window.prefetchAnime = (id) => {
+            if (id) {
+                fetchAPI(QUERIES.DETAILS, { id });
+            }
+        };
+
+        function saveHistory(id, episode) {
+            id = parseInt(id);
+            if(!state.history[id]) state.history[id] = [];
+            episode = parseInt(episode);
+            state.history[id] = state.history[id].filter(ep => ep !== episode);
+            state.history[id].push(episode);
+
+            // Maintain most-recent-first order (last watched at index 0)
+            if (!state.historyOrder) state.historyOrder = [];
+            state.historyOrder = [id, ...state.historyOrder.filter(x => x !== id)];
+
+            if (!state.historyTimestamps) state.historyTimestamps = {};
+            state.historyTimestamps[id] = Date.now();
+
+            safeStorage.setItem('anime4all_history', JSON.stringify(state.history));
+            safeStorage.setItem('anime4all_history_order', JSON.stringify(state.historyOrder));
+            safeStorage.setItem('anime4all_history_timestamps', JSON.stringify(state.historyTimestamps));
+        }
+
+        function removeHistory(e, id) {
+            e.stopPropagation();
+            id = parseInt(id);
+            delete state.history[id];
+            if (state.historyTimestamps) delete state.historyTimestamps[id];
+            if (state.historyOrder) state.historyOrder = state.historyOrder.filter(x => x !== id);
+            safeStorage.setItem('anime4all_history', JSON.stringify(state.history));
+            safeStorage.setItem('anime4all_history_order', JSON.stringify(state.historyOrder));
+            safeStorage.setItem('anime4all_history_timestamps', JSON.stringify(state.historyTimestamps));
+            showToast('History item deleted', 'info');
+            if(state.view === 'home') initHomeData();
+        }
+
+        function formatTimeUntil(seconds) {
+            const d = Math.floor(seconds / (3600*24));
+            const h = Math.floor(seconds % (3600*24) / 3600);
+            const m = Math.floor(seconds % 3600 / 60);
+            if(d > 0) return `${d}d ${h}h`;
+            return `${h}h ${m}m`;
+        }
+
+        function showLoading() {
+            document.getElementById('app-content').innerHTML = `
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    ${Array(10).fill('<div class="bg-panelBg rounded-xl aspect-[2/3] animate-pulse border border-zinc-900"></div>').join('')}
+                </div>`;
+        }
+
+        // Generate Premium Hover Action-Ready Cards with Defensive Guarding
+        function createCard(anime, overlay = null, isHistory = false) {
+            if (!anime) return '';
+            const title = anime.title?.english || anime.title?.romaji || 'Untitled Show';
+            const img = anime.coverImage?.large || anime.coverImage?.extraLarge;
+            const score = anime.averageScore ? `${anime.averageScore}%` : 'N/A';
+            const progress = isHistory && state.history[anime.id] ? `Ep ${state.history[anime.id][state.history[anime.id].length-1]} Watched` : null;
+            const displayImg = img || 'https://via.placeholder.com/200x300?text=No+Image';
+
+            return `
+                <div class="group relative rounded-xl overflow-hidden cursor-pointer bg-panelBg border border-zinc-900 card-glow transition-all duration-300 w-full aspect-[2/3] shadow-md hover:-translate-y-1 active:scale-[0.98]" 
+                     onmouseenter="prefetchAnime(${anime.id})"
+                     onclick="navigateTo('anime/${anime.id}')">
+                    <img src="${displayImg}" decoding="async" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" onerror="this.onerror=null;this.src='https://via.placeholder.com/200x300?text=No+Image';">
+                    
+                    <!-- Overlay Badge -->
+                    <div class="absolute top-0 right-0 ${overlay ? 'bg-brand-600' : 'bg-black/80 backdrop-blur-md border-l border-b border-zinc-800'} text-white text-[10px] px-2.5 py-1 rounded-bl-xl font-bold z-10">
+                        ${overlay || `<span class="opacity-75">EPS</span> ${anime.episodes || '?'}`}
+                    </div>
+                    
+                    ${isHistory ? `
+                        <button onclick="removeHistory(event, ${anime.id})" class="absolute top-2 left-2 z-20 bg-black/80 text-zinc-400 hover:text-red-500 hover:bg-black p-1.5 rounded-full backdrop-blur-sm border border-white/10 transition-colors" title="Remove History Record">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <div class="absolute bottom-0 h-1.5 bg-brand-500 w-full z-20"></div>` : ''
+                    }
+
+                    <!-- Bottom gradient shadow details -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent opacity-95 transition-opacity duration-300 flex flex-col justify-end p-4">
+                        <h3 class="text-white font-bold text-sm line-clamp-2 mb-1.5 leading-tight group-hover:text-brand-400 transition-colors">${title}</h3>
+                        ${progress ? `
+                            <div class="text-xs text-brand-400 font-semibold flex items-center gap-1">
+                                <i data-lucide="play-circle" class="w-3.5 h-3.5"></i> ${progress}
+                            </div>` : `
+                            <div class="flex items-center gap-2 text-[11px] text-zinc-400 font-semibold">
+                                <span class="bg-white/10 px-1.5 py-0.5 rounded text-white">${anime.format || 'TV'}</span>
+                                <span class="flex items-center gap-0.5 text-yellow-500"><i data-lucide="star" class="w-3 h-3 fill-current"></i> ${score}</span>
+                            </div>`
+                        }
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Resilient State Management & Router ---
+        const appHistoryStack = [''];
+
+        window.navigateTo = (route) => {
+            try {
+                window.location.hash = route;
+            } catch (e) {
+                console.warn("Direct Location.hash access denied. Switched to in-memory routing fallback.");
+            }
+            
+            if (appHistoryStack[appHistoryStack.length - 1] !== route) {
+                appHistoryStack.push(route);
+            }
+            handleRoute(route);
+        };
+
+        window.goBack = () => {
+            let hashSupported = false;
+            try {
+                if (window.location && window.location.hash !== undefined) {
+                    hashSupported = true;
+                }
+            } catch(e) {}
+
+            if (hashSupported && window.location.hash) {
+                try {
+                    window.history.back();
+                    return;
+                } catch(e) {}
+            }
+
+            if (appHistoryStack[appHistoryStack.length - 1] > 1) {
+                appHistoryStack.pop(); 
+                const prevRoute = appHistoryStack[appHistoryStack.length - 1];
+                handleRoute(prevRoute);
+            } else {
+                navigateTo('');
+            }
+        };
+
+        window.addEventListener('hashchange', () => {
+            try {
+                const route = window.location.hash.slice(1);
+                if (appHistoryStack[appHistoryStack.length - 1] !== route) {
+                    appHistoryStack.push(route);
+                    handleRoute(route);
+                }
+            } catch(e) {}
+        });
+
+        window.getSafeShareUrl = (path) => {
+            let origin = 'https://anime4all.com';
+            try {
+                if (window.location && window.location.origin) {
+                    if (window.location.origin !== 'null' && !window.location.origin.startsWith('blob:')) {
+                        origin = window.location.origin;
+                    }
+                }
+            } catch(e) {}
+            return `${origin}/#${path}`;
+        };
+
+        // --- Details and Episode View Builder ---
+        async function loadDetailsData(id) {
+            state.view = 'details';
+            state.player = { 
+                episode: 1, 
+                lang: state.player.lang || 'sub', 
+                rangeStart: 1, 
+                server: state.player.server || 'megaplay',
+                theater: state.player.theater,
+                focus: false
+            };
+
+            if (state.history[id] && state.history[id].length > 0) {
+                state.player.episode = state.history[id][state.history[id].length - 1];
+                if(state.player.episode > 100) {
+                    state.player.rangeStart = Math.floor((state.player.episode - 1) / 100) * 100 + 1;
+                }
+                saveHistory(id, state.player.episode);
+            } else {
+                saveHistory(id, 1);
+            }
+
+            const cacheKey = JSON.stringify({ query: QUERIES.DETAILS, variables: { id } });
+            if (!apiCache.has(cacheKey)) {
+                document.getElementById('app-content').innerHTML = '<div class="flex h-96 items-center justify-center"><div class="loader"></div></div>';
+            }
+            
+            const data = await fetchAPI(QUERIES.DETAILS, { id });
+            
+            if (state.view !== 'details') return;
+
+            if(!data) {
+                document.getElementById('app-content').innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-96 text-center">
+                        <i data-lucide="alert-triangle" class="w-16 h-16 text-red-500 mb-4 animate-bounce"></i>
+                        <h2 class="text-2xl font-bold text-white mb-2">Failed to load system details.</h2>
+                        <p class="text-zinc-400 mb-6 max-w-md">There was a problem communicating with the secure backend API. Verify your network connections and try again.</p>
+                        <button onclick="navigateTo('anime/${id}')" class="px-6 py-3 bg-brand-600 hover:bg-brand-500 text-white rounded-lg font-bold transition-all active:scale-95">
+                            Retry Connection
+                        </button>
+                    </div>
+                `;
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+            
+            state.currentAnime = data.Media;
+            renderDetailsDOM();
+        }
+
+        // Instant episode switching without re-rendering the entire layout (YouTube speed + Control updates)
+        function updatePartialEpisodeDOM() {
+            const anime = state.currentAnime;
+            if (!anime) return false;
+
+            const playerFrame = document.getElementById('player-frame');
+            if (!playerFrame) return false;
+
+            let streamUrl = '';
+            if (state.player.server === 'aniembed') {
+                streamUrl = `https://aniembed.se/e/${anime.id}/${state.player.episode}?lang=${state.player.lang}&autoplay=1&t=0`;
+            } else if (state.player.server === 'anixo') {
+                streamUrl = `https://anixo.buzz/embed/ani/${anime.id}/${state.player.episode}?track=${state.player.lang}`;
+            } else if (state.player.server === 'filmu') {
+                streamUrl = `https://embed.filmu.in/anime/${anime.id}/1/${state.player.episode}`;
+            } else {
+                streamUrl = `https://megaplay.buzz/stream/ani/${anime.id}/${state.player.episode}/${state.player.lang}`;
+            }
+
+            // Update player iframe instantly
+            playerFrame.src = streamUrl;
+
+            // Update title text
+            const title = anime.title?.english || anime.title?.romaji || 'Anime';
+            const titleHeader = document.querySelector('#video-player-container .line-clamp-1');
+            if (titleHeader) {
+                titleHeader.innerText = `${title} - Episode ${state.player.episode}`;
+            }
+
+            // Update active episode button styling instantly
+            const gridBtns = document.querySelectorAll('#episode-grid button');
+            gridBtns.forEach(btn => {
+                const epNum = parseInt(btn.innerText);
+                const isCur = epNum === state.player.episode;
+                const isWatched = state.history[anime.id]?.includes(epNum);
+
+                btn.className = `h-10 rounded-lg text-xs font-semibold transition-all border active:scale-95 ${
+                    isCur ? 'bg-brand-600 text-white border-brand-500 shadow-lg shadow-brand-500/30 font-bold scale-105 z-10' :
+                    (isWatched ? 'bg-zinc-800 text-green-400 border-zinc-700 hover:bg-zinc-700' : 'bg-zinc-900/55 text-zinc-400 border-zinc-800 hover:bg-zinc-800 hover:text-white hover:border-zinc-600')
+                }`;
+            });
+
+            // Update skip buttons disabled state
+            const episodeCount = anime.nextAiringEpisode ? anime.nextAiringEpisode.episode - 1 : (anime.episodes || Infinity);
+            const prevBtn = document.querySelector('button[title="Previous Episode"]');
+            const nextBtn = document.querySelector('button[title="Next Episode"]');
+            
+            if (prevBtn) {
+                const isPrevDisabled = state.player.episode <= 1;
+                prevBtn.disabled = isPrevDisabled;
+                prevBtn.classList.toggle('opacity-50', isPrevDisabled);
+                prevBtn.classList.toggle('cursor-not-allowed', isPrevDisabled);
+                prevBtn.classList.toggle('pointer-events-none', isPrevDisabled);
+            }
+
+            if (nextBtn) {
+                const isNextDisabled = (episodeCount !== Infinity && state.player.episode >= episodeCount) || episodeCount === 0;
+                nextBtn.disabled = isNextDisabled;
+                nextBtn.classList.toggle('opacity-50', isNextDisabled);
+                nextBtn.classList.toggle('cursor-not-allowed', isNextDisabled);
+                nextBtn.classList.toggle('pointer-events-none', isNextDisabled);
+            }
+
+            // Update notebook notes box instantly
+            const currentEpNoteObj = (state.notes[anime.id] && state.notes[anime.id][state.player.episode]);
+            const noteInput = document.getElementById('episode-note-input');
+            if (noteInput) {
+                noteInput.value = currentEpNoteObj ? currentEpNoteObj.note : '';
+            }
+
+            return true;
+        }
+
+        function renderDetailsDOM() {
+            const anime = state.currentAnime;
+            if (!anime) return;
+
+            const title = anime.title?.english || anime.title?.romaji || 'Anime Details';
+            const desc = anime.description || "No synopsis available.";
+            
+            const episodeCount = anime.nextAiringEpisode 
+                ? anime.nextAiringEpisode.episode - 1 
+                : (anime.episodes || Infinity); 
+            
+            let streamUrl = '';
+            if (state.player.server === 'aniembed') {
+                streamUrl = `https://aniembed.se/e/${anime.id}/${state.player.episode}?lang=${state.player.lang}&autoplay=1&t=0`;
+            } else if (state.player.server === 'anixo') {
+                streamUrl = `https://anixo.buzz/embed/ani/${anime.id}/${state.player.episode}?track=${state.player.lang}`;
+            } else if (state.player.server === 'filmu') {
+                streamUrl = `https://embed.filmu.in/anime/${anime.id}/1/${state.player.episode}`;
+            } else {
+                streamUrl = `https://megaplay.buzz/stream/ani/${anime.id}/${state.player.episode}/${state.player.lang}`;
+            }
+
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const formatDate = (d) => {
+                if (!d || !d.year) return '?';
+                return `${d.day ? d.day + ' ' : ''}${d.month ? monthNames[d.month-1] + ' ' : ''}${d.year}`;
+            };
+
+            let episodeHTML = '';
+            if(episodeCount > 0 && episodeCount !== Infinity) {
+                const end = Math.min(state.player.rangeStart + 99, episodeCount);
+                for(let i = state.player.rangeStart; i <= end; i++) {
+                    const isCur = i === state.player.episode;
+                    const isWatched = state.history[anime.id]?.includes(i);
+                    const classes = isCur ? 'bg-brand-600 text-white border-brand-500 shadow-lg shadow-brand-500/30 font-bold scale-105 z-10' : 
+                                    (isWatched ? 'bg-zinc-800 text-green-400 border-zinc-700 hover:bg-zinc-700' : 'bg-zinc-900/55 text-zinc-400 border-zinc-800 hover:bg-zinc-800 hover:text-white hover:border-zinc-600');
+                    episodeHTML += `<button onclick="changeEpisode(${i})" class="h-10 rounded-lg text-xs font-semibold transition-all border active:scale-95 ${classes}">${i}</button>`;
+                }
+            } else if (episodeCount === Infinity) {
+                const end = state.player.rangeStart + 99;
+                for(let i = state.player.rangeStart; i <= end; i++) {
+                    const isCur = i === state.player.episode;
+                    const isWatched = state.history[anime.id]?.includes(i);
+                    const classes = isCur ? 'bg-brand-600 text-white border-brand-500 shadow-lg shadow-brand-500/30 font-bold scale-105 z-10' : 
+                                    (isWatched ? 'bg-zinc-800 text-green-400 border-zinc-700 hover:bg-zinc-700' : 'bg-zinc-900/55 text-zinc-400 border-zinc-800 hover:bg-zinc-800 hover:text-white hover:border-zinc-600');
+                    episodeHTML += `<button onclick="changeEpisode(${i})" class="h-10 rounded-lg text-xs font-semibold transition-all border active:scale-95 ${classes}">${i}</button>`;
+                }
+            } else {
+                episodeHTML = '<div class="col-span-full text-zinc-500 text-center py-4 italic bg-zinc-900/50 rounded-lg border border-zinc-800">No episodes released yet.</div>';
+            }
+
+            let dropdownHTML = '';
+            if(episodeCount > 100 && episodeCount !== Infinity) {
+                let opts = '';
+                for(let i = 0; i < episodeCount; i+=100) {
+                    const s = i + 1;
+                    const e = Math.min(i + 100, episodeCount);
+                    opts += `<option value="${s}" ${s === state.player.rangeStart ? 'selected' : ''}>${s} - ${e}</option>`;
+                }
+                dropdownHTML = `<div class="relative"><select onchange="changeRange(this.value)" class="appearance-none bg-zinc-800 text-white text-xs px-4 py-2 pr-8 rounded-lg border border-zinc-700 outline-none focus:border-brand-500 font-medium cursor-pointer">${opts}</select><i data-lucide="chevron-down" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-zinc-400 pointer-events-none"></i></div>`;
+            } else if (episodeCount === Infinity) {
+                dropdownHTML = `<div class="relative"><select onchange="changeRange(this.value)" class="appearance-none bg-zinc-800 text-white text-xs px-4 py-2 pr-8 rounded-lg border border-zinc-700 outline-none focus:border-brand-500 font-medium cursor-pointer"><option value="1">1 - 100</option><option value="101">101 - 200</option><option value="201">201 - 300</option><option value="301">301 - 400</option><option value="401">401 - 500</option><option value="501">501 - 600</option><option value="601">601 - 700</option><option value="701">701 - 800</option><option value="801">801 - 900</option><option value="901">901 - 1000</option><option value="1001">1001+</option></select><i data-lucide="chevron-down" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-zinc-400 pointer-events-none"></i></div>`;
+            }
+
+            let charsHTML = '';
+            const charEdges = anime.characters?.edges || [];
+            if(charEdges.length > 0) {
+                charsHTML = `
+                    <div class="bg-zinc-900/30 rounded-2xl p-6 border border-zinc-800/80 mt-8">
+                        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                            <i data-lucide="users" class="text-pink-500 w-5 h-5"></i> Characters & Voice Cast
+                        </h3>
+                        <div class="flex overflow-x-auto gap-4 pb-4 custom-scrollbar">
+                            ${charEdges.map(c => `
+                                <div class="flex-shrink-0 w-48 bg-panelBg rounded-lg overflow-hidden flex h-20 border border-zinc-800/70 shadow-sm hover:border-zinc-700 transition-colors">
+                                    <div class="w-14 h-full relative flex-shrink-0">
+                                        <img src="${c.node?.image?.medium || ''}" decoding="async" class="w-full h-full object-cover">
+                                    </div>
+                                    <div class="flex-1 flex flex-col justify-center p-2 min-w-0">
+                                        <div class="text-[11px] font-bold text-zinc-200 line-clamp-1" title="${c.node?.name?.full}">${c.node?.name?.full || 'Character'}</div>
+                                        <div class="text-[9px] text-zinc-500 uppercase font-black tracking-wide mt-0.5">${c.role || ''}</div>
+                                        ${c.voiceActors?.[0] ? `<div class="text-[9px] text-zinc-400 mt-0.5 truncate">VA: ${c.voiceActors[0].name.full}</div>` : ''}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+            }
+
+            const relEdges = anime.relations?.edges || [];
+            const seasons = relEdges.filter(r => (r.node?.format === 'TV' || r.node?.format === 'ONA' || r.node?.format === 'MOVIE') && r.node?.status !== 'NOT_YET_RELEASED');
+            let relHTML = '';
+            if(seasons.length > 0) {
+                 relHTML = `<div class="mt-8"><h3 class="text-lg font-bold text-white mb-4 flex gap-2 items-center"><i data-lucide="layers" class="text-purple-500 w-5 h-5"></i> Related Content</h3><div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">${seasons.map(r => createCard(r.node, `<span class="uppercase">${(r.relationType || '').replace(/_/g, ' ')}</span>`)).join('')}</div></div>`;
+            }
+
+            const recommendations = (anime.recommendations?.nodes || []).map(n => n.mediaRecommendation).filter(n => n);
+            let recHTML = '';
+            if(recommendations.length > 0) {
+                 recHTML = `<div class="mt-8"><h3 class="text-lg font-bold text-white mb-4 flex gap-2 items-center"><i data-lucide="thumbs-up" class="text-blue-500 w-5 h-5"></i> Recommended for You</h3><div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">${recommendations.map(r => createCard(r)).join('')}</div></div>`;
+            }
+
+            const linksHTML = anime.externalLinks?.length > 0 ? 
+                `<div class="flex flex-wrap gap-1.5 mt-4">
+                    ${anime.externalLinks.map(l => `<a href="${l.url}" target="_blank" class="p-2 bg-zinc-800/80 hover:bg-zinc-700/80 hover:text-white rounded-lg text-zinc-400 transition-colors active:scale-95" title="${l.site}"><i data-lucide="external-link" class="w-4 h-4"></i></a>`).join('')}
+                </div>` : '';
+
+            // Render integrated YouTube trailer modal button
+            const trailerHTML = (anime.trailer && anime.trailer.site === 'youtube') ?
+                `<button onclick="openTrailerModal('${anime.trailer.id}', '${title.replace(/'/g, "\\'")}')" class="flex items-center justify-center gap-2 w-full bg-red-600/90 hover:bg-red-600 text-white font-bold py-2.5 px-4 rounded-lg transition-colors mt-3 text-xs active:scale-95">
+                    <i data-lucide="youtube" class="w-4 h-4"></i> Watch Trailer
+                </button>` : '';
+
+            const tagsHTML = anime.tags?.length > 0 ? 
+                `<div class="mt-6">
+                    <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Related Tags</h3>
+                    <div class="flex flex-wrap gap-2">
+                        ${anime.tags.slice(0, 15).map(t => `<button onclick="navigateTo('category/${t.name}')" class="text-[10px] px-2 py-1 bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-white rounded transition-colors active:scale-95 ${t.isMediaSpoiler ? 'opacity-50' : ''}">${t.name}</button>`).join('')}
+                    </div>
+                </div>` : '';
+
+            const isPrevDisabled = state.player.episode <= 1;
+            const isNextDisabled = (episodeCount !== Infinity && state.player.episode >= episodeCount) || episodeCount === 0;
+
+            // Tracking watchlist selection status indicators
+            const currentTrack = state.watchlist[anime.id];
+            const watchStatus = currentTrack ? currentTrack.status : 'none';
+
+            const currentEpNoteObj = (state.notes[anime.id] && state.notes[anime.id][state.player.episode]);
+            const currentEpNote = currentEpNoteObj ? currentEpNoteObj.note : '';
+
+            const html = `
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                    <button onclick="goBack()" class="flex items-center gap-2 text-zinc-400 hover:text-white transition-colors group active:scale-95 inline-flex bg-zinc-900/50 pr-4 rounded-full border border-zinc-800">
+                        <div class="p-1.5 rounded-full bg-zinc-800 group-hover:bg-brand-600 transition-colors"><i data-lucide="arrow-left" class="w-4 h-4"></i></div>
+                        <span class="font-semibold text-xs">Back</span>
+                    </button>
+                    
+                    <!-- Advanced Watchlist Category Manager Dropdown -->
+                    <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+                        <button onclick="copyShareLink(getSafeShareUrl('anime/${anime.id}'))" class="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-900 border border-zinc-800 hover:border-zinc-700 rounded-full text-xs font-bold text-zinc-300 transition-all active:scale-95">
+                            <i data-lucide="share-2" class="w-3.5 h-3.5 text-brand-400"></i> Share Show
+                        </button>
+                        
+                        <div class="relative inline-block text-left">
+                            <select onchange="toggleWatchlistWithStatus(${anime.id}, this.value)" class="appearance-none bg-zinc-900 border ${watchStatus !== 'none' ? 'border-brand-500/50 text-brand-400' : 'border-zinc-800 text-zinc-300'} px-4 py-2 pr-8 rounded-full text-xs font-bold outline-none cursor-pointer focus:ring-1 focus:ring-brand-500">
+                                <option value="none" ${watchStatus === 'none' ? 'selected' : ''}>+ Add to Watchlist</option>
+                                <option value="watching" ${watchStatus === 'watching' ? 'selected' : ''}>👁️ Currently Watching</option>
+                                <option value="planning" ${watchStatus === 'planning' ? 'selected' : ''}>📌 Plan to Watch</option>
+                                <option value="completed" ${watchStatus === 'completed' ? 'selected' : ''}>✅ Completed</option>
+                                <option value="remove" ${watchStatus === 'none' ? 'disabled' : ''}>❌ Remove Tracker</option>
+                            </select>
+                            <i data-lucide="chevron-down" class="absolute right-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-400 pointer-events-none"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Player Section (Top) -->
+                <div id="video-player-section" class="w-full flex justify-center flex-col items-center">
+                    <div id="video-player-container" class="w-full ${state.player.theater ? 'max-w-full' : 'max-w-5xl'} bg-black rounded-2xl overflow-hidden shadow-2xl shadow-black/50 border border-zinc-800 relative mb-8 transition-all">
+                        <div class="relative w-full" style="padding-top: 56.25%;">
+                            <div class="absolute inset-0 flex items-center justify-center bg-zinc-950 z-0">
+                                <div class="loader opacity-50"></div>
+                            </div>
+                            <iframe id="player-frame" src="${streamUrl}" class="absolute top-0 left-0 w-full h-full z-10" frameBorder="0" scrolling="no" allowFullScreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe>
+                        </div>
+                        <div class="bg-panelBg/95 backdrop-blur-md p-4 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-zinc-800/80">
+                            <div class="flex items-center gap-3 w-full md:w-auto">
+                                <div class="bg-brand-600 p-2.5 rounded-xl text-white shadow-lg shadow-brand-500/20"><i data-lucide="play-circle" class="w-5 h-5"></i></div>
+                                <div class="min-w-0">
+                                    <div class="text-[10px] text-brand-400 font-extrabold uppercase tracking-wider">Now Streaming</div>
+                                    <div class="text-white font-bold text-sm md:text-base line-clamp-1">${title} - Episode ${state.player.episode}</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3.5 flex-wrap justify-center">
+                                <div class="flex gap-2">
+                                    <button onclick="navEp(-1)" class="p-2 bg-zinc-800/80 hover:bg-zinc-700/80 rounded-lg text-white transition-colors border border-zinc-700 active:scale-95 ${isPrevDisabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''}" title="Previous Episode" ${isPrevDisabled ? 'disabled' : ''}><i data-lucide="skip-back" class="w-4 h-4"></i></button>
+                                    <button onclick="navEp(1)" class="p-2 bg-zinc-800/80 hover:bg-zinc-700/80 rounded-lg text-white transition-colors border border-zinc-700 active:scale-95 ${isNextDisabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''}" title="Next Episode" ${isNextDisabled ? 'disabled' : ''}><i data-lucide="skip-forward" class="w-4 h-4"></i></button>
+                                </div>
+                                <div class="flex gap-1 bg-zinc-800/80 p-1 rounded-lg border border-zinc-700/90 flex-wrap">
+                                    <button onclick="setServer('megaplay')" class="px-3 py-1 text-[10px] font-black uppercase rounded-md transition-all active:scale-95 ${state.player.server==='megaplay'?'bg-brand-600 text-white shadow':'text-zinc-400 hover:text-white'}">MegaPlay</button>
+                                    <button onclick="setServer('aniembed')" class="px-3 py-1 text-[10px] font-black uppercase rounded-md transition-all active:scale-95 ${state.player.server==='aniembed'?'bg-brand-600 text-white shadow':'text-zinc-400 hover:text-white'}">AniEmbed</button>
+                                    <button onclick="setServer('anixo')" class="px-3 py-1 text-[10px] font-black uppercase rounded-md transition-all active:scale-95 ${state.player.server==='anixo'?'bg-brand-600 text-white shadow':'text-zinc-400 hover:text-white'}">Anixo</button>
+                                    <button onclick="setServer('filmu')" class="px-3 py-1 text-[10px] font-black uppercase rounded-md transition-all active:scale-95 ${state.player.server==='filmu'?'bg-brand-600 text-white shadow':'text-zinc-400 hover:text-white'}">FilmU</button>
+                                </div>
+                                <div class="flex gap-1 bg-zinc-800/80 p-1 rounded-lg border border-zinc-700/90 ${state.player.server === 'filmu' ? 'opacity-50 pointer-events-none' : ''}" title="${state.player.server === 'filmu' ? 'Language selection is locked on FilmU server' : 'Toggle sub/dub'}">
+                                    <button onclick="setLang('sub')" class="px-3 py-1 text-[10px] font-black uppercase rounded-md transition-all active:scale-95 ${state.player.lang==='sub'?'bg-brand-600 text-white shadow':'text-zinc-400 hover:text-white'}">Sub</button>
+                                    <button onclick="setLang('dub')" class="px-3 py-1 text-[10px] font-black uppercase rounded-md transition-all active:scale-95 ${state.player.lang==='dub'?'bg-brand-600 text-white shadow':'text-zinc-400 hover:text-white'}">Dub</button>
+                                </div>
+                                <div class="flex gap-1.5 border-l border-zinc-800 pl-3.5">
+                                    <button onclick="toggleTheaterMode()" class="p-2 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-white transition-all active:scale-95" title="Theater Mode">
+                                        <i data-lucide="monitor" class="w-4 h-4"></i>
+                                    </button>
+                                    <button onclick="toggleFocusMode()" class="p-2 rounded-lg ${state.player.focus ? 'bg-brand-600 text-white border-brand-500' : 'bg-zinc-900 border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-white'} border transition-all active:scale-95" title="Lights Out">
+                                        <i data-lucide="eye-off" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Episode Directory -->
+                    <div class="w-full ${state.player.theater ? 'max-w-full' : 'max-w-5xl'} bg-zinc-900/30 rounded-2xl p-6 border border-zinc-800/80 shadow-sm mb-8">
+                        <div class="flex items-center justify-between mb-5">
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2"><i data-lucide="list" class="w-5 h-5 text-zinc-400"></i> Episode Directory</h3>
+                            ${dropdownHTML}
+                        </div>
+                        <div class="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12 gap-2 max-h-64 overflow-y-auto pr-2 custom-scrollbar" id="episode-grid">
+                            ${episodeHTML}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main details blocks -->
+                <div id="player-layout-grid" class="lg:w-3/4 mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Left Column metadata sidebar -->
+                    <div class="md:col-span-1 space-y-6">
+                        <div class="rounded-2xl border border-zinc-800 shadow-xl overflow-hidden bg-zinc-900">
+                            <img src="${anime.coverImage?.extraLarge || ''}" decoding="async" class="w-full h-auto object-cover">
+                            <div class="p-5 space-y-4">
+                                ${trailerHTML}
+                                ${linksHTML}
+                                <div class="border-t border-zinc-800/80 pt-4 space-y-3 text-xs font-semibold">
+                                     <div class="flex justify-between pb-1.5 border-b border-zinc-800/50">
+                                        <span class="text-zinc-500">Format</span> <span class="text-white">${anime.format || '?'}</span>
+                                     </div>
+                                     <div class="flex justify-between pb-1.5 border-b border-zinc-800/50">
+                                        <span class="text-zinc-500">Episodes</span> <span class="text-white">${anime.episodes || '?'}</span>
+                                     </div>
+                                     <div class="flex justify-between pb-1.5 border-b border-zinc-800/50">
+                                        <span class="text-zinc-500">Duration</span> <span class="text-white">${anime.duration ? anime.duration + 'm' : '?'}</span>
+                                     </div>
+                                     <div class="flex justify-between pb-1.5 border-b border-zinc-800/50">
+                                        <span class="text-zinc-500">Status</span> <span class="text-white">${anime.status || '?'}</span>
+                                     </div>
+                                     <div class="flex justify-between pb-1.5 border-b border-zinc-800/50">
+                                        <span class="text-zinc-500">Season</span> <span class="text-white">${anime.season || ''} ${anime.seasonYear || ''}</span>
+                                     </div>
+                                     <div class="flex justify-between pb-1.5 border-b border-zinc-800/50">
+                                        <span class="text-zinc-500">Source</span> <span class="text-white capitalize">${(anime.source || '').replace(/_/g, ' ').toLowerCase()}</span>
+                                     </div>
+                                     <div class="flex justify-between pb-1.5 border-b border-zinc-800/50">
+                                        <span class="text-zinc-500">Start Date</span> <span class="text-white">${formatDate(anime.startDate)}</span>
+                                     </div>
+                                     <div class="flex justify-between">
+                                        <span class="text-zinc-500">End Date</span> <span class="text-white">${formatDate(anime.endDate)}</span>
+                                     </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Private User Journal Note Module -->
+                        <div class="bg-zinc-900/30 border border-zinc-800/80 rounded-2xl p-5 shadow-lg">
+                            <h3 class="text-xs font-black text-brand-400 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                                <i data-lucide="book-open" class="w-4 h-4"></i> Episode Notebook
+                            </h3>
+                            <p class="text-[11px] text-zinc-500 mb-3 leading-relaxed">Write a personal review, thoughts, or log for Episode ${state.player.episode}. Only visible to you.</p>
+                            <textarea id="episode-note-input" rows="3" placeholder="I loved the combat animation in this episode! Great character development..." class="w-full bg-zinc-950 border border-zinc-800 focus:border-brand-500 outline-none p-3 rounded-xl text-xs text-zinc-300 resize-none font-medium placeholder:text-zinc-700 transition-colors">${currentEpNote}</textarea>
+                            <button onclick="saveEpisodeNote(${anime.id}, ${state.player.episode})" class="mt-2 text-center w-full bg-zinc-800 hover:bg-brand-600 hover:text-white border border-zinc-750 text-zinc-300 py-2 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-sm">
+                                <i data-lucide="save" class="w-3.5 h-3.5"></i> Save Notebook Log
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right Column Main content panel -->
+                    <div class="md:col-span-2 space-y-6">
+                        <div class="bg-zinc-900/30 border border-zinc-800/80 rounded-2xl p-6">
+                            <h1 class="text-2xl md:text-4xl font-extrabold text-white mb-3 leading-snug">${title}</h1>
+                            <div class="flex flex-wrap gap-2 mb-6">
+                                 ${(anime.genres || []).map(g => `<span class="bg-zinc-800/60 hover:bg-brand-600/10 hover:text-brand-400 hover:border-brand-500/20 transition-colors border border-zinc-800 text-zinc-300 text-xs px-3 py-1 rounded-full font-semibold cursor-default">${g}</span>`).join('')}
+                                 ${anime.nextAiringEpisode ? `<div class="flex items-center gap-1 bg-brand-900/30 px-3 py-1 rounded-full text-brand-400 text-xs font-bold border border-brand-500/30 animate-pulse"><i data-lucide="clock" class="w-3 h-3"></i> EP ${anime.nextAiringEpisode.episode} in ${formatTimeUntil(anime.nextAiringEpisode.timeUntilAiring)}</div>` : ``}
+                            </div>
+                            
+                            <div class="grid grid-cols-3 gap-4 py-4 border-y border-zinc-800/65">
+                                <div class="text-center md:text-left">
+                                    <div class="text-[10px] text-zinc-500 font-bold uppercase tracking-wider mb-0.5">Rating</div>
+                                    <div class="text-lg font-black text-white flex items-center gap-1 justify-center md:justify-start">
+                                        <i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-current"></i> ${anime.averageScore || 0}%
+                                    </div>
+                                </div>
+                                <div class="text-center md:text-left">
+                                    <div class="text-[10px] text-zinc-500 font-bold uppercase tracking-wider mb-0.5">Rank</div>
+                                    <div class="text-lg font-black text-white flex items-center gap-1 justify-center md:justify-start">
+                                        <i data-lucide="hash" class="w-4 h-4 text-brand-500"></i> ${anime.popularity ? anime.popularity.toLocaleString() : 'N/A'}
+                                    </div>
+                                </div>
+                                <div class="text-center md:text-left">
+                                    <div class="text-[10px] text-zinc-500 font-bold uppercase tracking-wider mb-0.5">Favorites</div>
+                                    <div class="text-lg font-black text-white flex items-center gap-1 justify-center md:justify-start">
+                                        <i data-lucide="heart" class="w-4 h-4 text-pink-500 fill-current"></i> ${anime.favourites ? anime.favourites.toLocaleString() : 0}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-6">
+                                <h3 class="text-xs font-black text-zinc-400 uppercase tracking-wider mb-2">Synopsis</h3>
+                                <div class="prose prose-invert max-w-none text-zinc-300 text-xs md:text-sm leading-relaxed opacity-90">${desc}</div>
+                                ${tagsHTML}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-zinc-900/30 rounded-xl p-4 border border-zinc-800/80 flex items-center gap-3">
+                                <div class="p-2.5 bg-zinc-900 rounded-lg text-brand-400 border border-zinc-800"><i data-lucide="building-2" class="w-5 h-5"></i></div>
+                                <div>
+                                    <div class="text-[10px] text-zinc-500 font-black uppercase">Studio</div>
+                                    <div class="text-white text-xs font-bold mt-0.5">${anime.studios?.nodes?.[0]?.name || 'Unknown'}</div>
+                                </div>
+                            </div>
+                            <div class="bg-zinc-900/30 rounded-xl p-4 border border-zinc-800/80 flex items-center gap-3">
+                                <div class="p-2.5 bg-zinc-900 rounded-lg text-brand-400 border border-zinc-800"><i data-lucide="globe" class="w-5 h-5"></i></div>
+                                <div class="min-w-0">
+                                    <div class="text-[10px] text-zinc-500 font-black uppercase">Native Title</div>
+                                    <div class="text-white text-xs font-bold mt-0.5 truncate max-w-[180px]">${anime.title?.native || 'Unknown'}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:w-3/4 mx-auto">
+                    ${charsHTML}
+                    ${relHTML}
+                    ${recHTML}
+                </div>
+            `;
+            document.getElementById('app-content').innerHTML = html;
+            if(window.lucide) lucide.createIcons();
+            hideInitialLoader();
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- Client-side Watchlist View ---
+        function renderWatchlistDOM() {
+            state.view = 'watchlist';
+            updateNavState('Watchlist');
+            const container = document.getElementById('app-content');
+            let list = Object.values(state.watchlist);
+
+            if (state.watchlistFilter !== 'all') {
+                list = list.filter(item => item.status === state.watchlistFilter);
+            }
+
+            const getTabBtnClass = (filterVal) => {
+                return state.watchlistFilter === filterVal
+                    ? 'bg-brand-600 text-white shadow shadow-brand-500/25 font-bold'
+                    : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900';
+            };
+
+            const headerHTML = `
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 border-b border-zinc-900 pb-5">
+                    <div class="flex items-center gap-3">
+                        <button onclick="goBack()" class="p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-800 active:scale-95" title="Back">
+                            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                        </button>
+                        <div class="p-2 bg-brand-600/10 text-brand-400 border border-brand-500/20 rounded-lg"><i data-lucide="bookmark" class="w-5 h-5"></i></div>
+                        <h2 class="text-xl md:text-2xl font-bold text-white font-black">My Tracked Catalog</h2>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 bg-zinc-950 p-1 rounded-xl border border-zinc-900 text-xs">
+                        <button onclick="changeWatchlistFilter('all')" class="px-3 py-1.5 rounded-lg transition-all ${getTabBtnClass('all')}">All</button>
+                        <button onclick="changeWatchlistFilter('watching')" class="px-3 py-1.5 rounded-lg transition-all ${getTabBtnClass('watching')}">👁️ Watching</button>
+                        <button onclick="changeWatchlistFilter('planning')" class="px-3 py-1.5 rounded-lg transition-all ${getTabBtnClass('planning')}">📌 Planning</button>
+                        <button onclick="changeWatchlistFilter('completed')" class="px-3 py-1.5 rounded-lg transition-all ${getTabBtnClass('completed')}">✅ Completed</button>
+                    </div>
+                </div>
+            `;
+
+            if(list.length === 0) {
+                container.innerHTML = `
+                    ${headerHTML}
+                    <div class="flex flex-col items-center justify-center py-24 text-center max-w-md mx-auto">
+                        <div class="w-16 h-16 bg-zinc-900 border border-zinc-800 rounded-2xl flex items-center justify-center text-zinc-500 mb-6">
+                            <i data-lucide="bookmark" class="w-8 h-8 text-brand-400"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-white mb-2">No tracked titles here</h2>
+                        <p class="text-zinc-400 mb-6 text-sm">Add shows to this category filter from their detailed streaming pages to track your watch state.</p>
+                        <button onclick="navigateTo('')" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold transition-all shadow-lg shadow-brand-500/20 active:scale-95">Discover Anime</button>
+                    </div>
+                `;
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = `
+                ${headerHTML}
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-y-8 gap-x-5">
+                    ${list.map(anime => createCard(anime)).join('')}
+                </div>
+            `;
+            if (window.lucide) lucide.createIcons();
+            hideInitialLoader();
+        }
+
+        window.changeWatchlistFilter = (filterVal) => {
+            state.watchlistFilter = filterVal;
+            renderWatchlistDOM();
+        };
+
+        // --- Client-side Anime Journal View ---
+        function renderJournalDOM() {
+            state.view = 'journal';
+            updateNavState('Journal');
+            const container = document.getElementById('app-content');
+            
+            let logs = [];
+            Object.keys(state.notes).forEach(animeId => {
+                Object.keys(state.notes[animeId]).forEach(ep => {
+                    const obj = state.notes[animeId][ep];
+                    if (obj && obj.note) {
+                        logs.push({
+                            animeId: animeId,
+                            episode: ep,
+                            note: obj.note,
+                            updatedAt: obj.updatedAt || Date.now(),
+                            animeTitle: obj.animeTitle || 'Catalog Title',
+                            coverImage: obj.coverImage || ''
+                        });
+                    }
+                });
+            });
+
+            logs.sort((a, b) => b.updatedAt - a.updatedAt);
+
+            const headerHTML = `
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 border-b border-zinc-900 pb-5">
+                    <div class="flex items-center gap-3">
+                        <button onclick="goBack()" class="p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-800 active:scale-95" title="Back">
+                            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                        </button>
+                        <div class="p-2 bg-emerald-600/10 text-emerald-400 border border-emerald-500/20 rounded-lg"><i data-lucide="book-open" class="w-5 h-5"></i></div>
+                        <h2 class="text-xl md:text-2xl font-bold text-white font-black">My Personal Logbook</h2>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="exportData()" class="px-4 py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold rounded-xl text-zinc-300 transition-all flex items-center gap-1.5 active:scale-95">
+                            <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i> Export Backup
+                        </button>
+                        <button onclick="importDataTrigger()" class="px-4 py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold rounded-xl text-zinc-300 transition-all flex items-center gap-1.5 active:scale-95">
+                            <i data-lucide="upload" class="w-4 h-4 text-brand-400"></i> Restore Backup
+                        </button>
+                        <input type="file" id="import-file-input" class="hidden" accept=".json" onchange="importData(event)">
+                    </div>
+                </div>
+            `;
+
+            if (logs.length === 0) {
+                container.innerHTML = `
+                    ${headerHTML}
+                    <div class="flex flex-col items-center justify-center py-24 text-center max-w-md mx-auto">
+                        <div class="w-16 h-16 bg-zinc-900 border border-zinc-800 rounded-2xl flex items-center justify-center text-zinc-500 mb-6">
+                            <i data-lucide="book-open" class="w-8 h-8 text-emerald-400"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-white mb-2">No logs written yet</h2>
+                        <p class="text-zinc-400 mb-6 text-sm">Every time you write a review in the Episode Notebook on an anime stream, your review timeline will appear here.</p>
+                        <button onclick="navigateTo('')" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold transition-all shadow-lg shadow-brand-500/20 active:scale-95">Browse Episodes</button>
+                    </div>
+                `;
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            const timelineHTML = logs.map(log => {
+                const dateStr = new Date(log.updatedAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                return `
+                    <div class="bg-zinc-900/30 border border-zinc-800 p-5 rounded-2xl flex gap-4 hover:border-zinc-700 transition-colors">
+                        <div class="w-16 h-20 bg-zinc-950 rounded overflow-hidden flex-shrink-0 cursor-pointer border border-zinc-800" onclick="navigateTo('anime/${log.animeId}')">
+                            <img src="${log.coverImage}" decoding="async" class="w-full h-full object-cover hover:scale-105 transition-transform">
+                        </div>
+                        <div class="flex-grow min-w-0">
+                            <div class="flex flex-col sm:flex-row justify-between items-start gap-1 sm:items-center">
+                                <h3 class="text-sm font-bold text-white truncate cursor-pointer hover:text-brand-400" onclick="navigateTo('anime/${log.animeId}')">${log.animeTitle}</h3>
+                                <span class="text-[10px] text-zinc-500 font-medium">${dateStr}</span>
+                            </div>
+                            <div class="text-xs text-brand-400 font-black mt-1 uppercase tracking-wider">Episode ${log.episode} Log</div>
+                            <p class="text-xs text-zinc-300 mt-2 leading-relaxed whitespace-pre-wrap italic bg-zinc-950/40 p-3 rounded-xl border border-zinc-900">${log.note}</p>
+                            <div class="flex justify-end gap-2 mt-2">
+                                <button onclick="deleteJournalLog('${log.animeId}', '${log.episode}')" class="text-[10px] text-zinc-500 hover:text-red-400 font-bold flex items-center gap-1 transition-colors">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete Log
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                ${headerHTML}
+                <div class="max-w-3xl mx-auto space-y-6">
+                    ${timelineHTML}
+                </div>
+            `;
+            if (window.lucide) lucide.createIcons();
+            hideInitialLoader();
+        }
+
+        window.deleteJournalLog = (animeId, ep) => {
+            showConfirmModal(
+                'Delete notebook log?',
+                'This will permanently delete this episode note log from your device memories.',
+                () => {
+                    if (state.notes[animeId]) {
+                        delete state.notes[animeId][ep];
+                        if (Object.keys(state.notes[animeId]).length === 0) {
+                            delete state.notes[animeId];
+                        }
+                        safeStorage.setItem('anime4all_notes', JSON.stringify(state.notes));
+                        showToast('Note log deleted', 'info');
+                        renderJournalDOM();
+                    }
+                }
+            );
+        };
+
+        // --- Backup & Restore local storage JSON files ---
+        window.exportData = () => {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
+                history: state.history,
+                historyOrder: state.historyOrder,
+                historyTimestamps: state.historyTimestamps,
+                watchlist: state.watchlist,
+                notes: state.notes
+            }));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `anime4all_backup_${Date.now()}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast('Backup compiled & downloaded!', 'success');
+        };
+
+        window.importDataTrigger = () => {
+            document.getElementById('import-file-input').click();
+        };
+
+        window.importData = (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported.history || imported.watchlist || imported.notes) {
+                        state.history = imported.history || {};
+                        state.historyOrder = imported.historyOrder || Object.keys(state.history).map(Number);
+                        state.historyTimestamps = imported.historyTimestamps || {};
+                        state.watchlist = imported.watchlist || {};
+                        state.notes = imported.notes || {};
+                        
+                        safeStorage.setItem('anime4all_history', JSON.stringify(state.history));
+                        safeStorage.setItem('anime4all_history_order', JSON.stringify(state.historyOrder));
+                        safeStorage.setItem('anime4all_history_timestamps', JSON.stringify(state.historyTimestamps));
+                        safeStorage.setItem('anime4all_watchlist_extended', JSON.stringify(state.watchlist));
+                        safeStorage.setItem('anime4all_notes', JSON.stringify(state.notes));
+                        
+                        showToast('Device database restored successfully!', 'success');
+                        setTimeout(() => window.location.reload(), 1000);
+                    } else {
+                        showToast('Invalid backup file formatting.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Failed to parse backup JSON database.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        // --- Home Feed Renderer ---
+        async function initHomeData() {
+            state.view = 'home';
+            
+            const now = Math.floor(Date.now() / 1000);
+            const homeCacheKey = JSON.stringify({ query: QUERIES.HOME, variables: { now, nextDays: now + (86400 * 7) } });
+            
+            if (!apiCache.has(homeCacheKey)) {
+                showLoading();
+            }
+            
+            updateNavState('home');
+            toggleFocusMode(false); 
+            
+            const historyIds = (state.historyOrder && state.historyOrder.length > 0)
+                ? state.historyOrder.filter(id => state.history[id])
+                : Object.keys(state.history).map(Number);
+
+            const [homeData, historyData] = await Promise.all([
+                fetchAPI(QUERIES.HOME, { now, nextDays: now + (86400 * 7) }),
+                historyIds.length > 0 ? fetchAPI(QUERIES.CONTINUE, { ids: historyIds }) : Promise.resolve(null)
+            ]);
+
+            if (state.view !== 'home') return;
+
+            if (!homeData) {
+                document.getElementById('app-content').innerHTML = `
+                    <div class="text-center py-20 text-red-400 font-bold bg-zinc-900/50 rounded-xl border border-zinc-800">
+                        Failed to connect to backend proxy. Refresh the page or try again later.
+                    </div>`;
+                hideInitialLoader();
+                return;
+            }
+
+            const trending = homeData.trending?.media || [];
+            const latest = (homeData.latest?.airingSchedules || []).filter(ep => ep.media && !ep.media.isAdult); 
+            const completed = homeData.completed?.media || [];
+            const top = homeData.top?.media || [];
+            const schedule = (homeData.schedule?.airingSchedules || []).filter(ep => ep.media && !ep.media.isAdult); 
+            const rawContinueList = historyData?.Page?.media || [];
+            
+            // Reorder continueWatchingList so the last watched title is always first
+            const continueWatchingList = historyIds
+                .map(id => rawContinueList.find(m => m.id === id))
+                .filter(Boolean);
+
+            // Main Rotating Hero Title Config
+            const hero = trending[0] || {};
+            const heroTitle = hero.title?.english || hero.title?.romaji || 'Featured Anime';
+            const heroImg = hero.bannerImage || hero.coverImage?.extraLarge || '';
+            const heroDesc = hero.description ? hero.description.replace(/<[^>]+>/g, '').substring(0, 220) + '...' : '';
+
+            document.getElementById('app-content').innerHTML = `
+                <!-- Rotating Glassmorphic Hero Banner -->
+                <div class="relative w-full h-[360px] md:h-[480px] overflow-hidden mb-12 group rounded-2xl shadow-2xl bg-zinc-900 border border-zinc-800">
+                    <div class="absolute inset-0 bg-cover bg-center transition-transform duration-[12s] group-hover:scale-105" style="background-image: url('${heroImg}')"></div>
+                    <div class="absolute inset-0 hero-mask"></div>
+                    
+                    <div class="absolute bottom-0 left-0 p-6 md:p-12 w-full max-w-3xl flex flex-col justify-end h-full">
+                        <div class="fade-in">
+                            <span class="inline-flex items-center gap-1.5 bg-brand-500/10 text-brand-400 border border-brand-500/30 px-3 py-1 rounded-full text-xs font-bold tracking-wider mb-4 shadow-lg shadow-brand-500/10">
+                                <i data-lucide="trending-up" class="w-3.5 h-3.5 animate-pulse"></i> CURRENTLY TRENDING
+                            </span> 
+                            <h1 class="text-3xl md:text-5xl font-black text-white mb-4 leading-tight drop-shadow-lg">${heroTitle}</h1>
+                            <p class="hidden md:block text-zinc-300 text-sm md:text-base mb-8 leading-relaxed max-w-2xl drop-shadow-md">${heroDesc}</p>
+                            <div class="flex gap-4">
+                                <button onclick="navigateTo('anime/${hero.id}')" onmouseenter="prefetchAnime(${hero.id})" class="bg-brand-600 hover:bg-brand-500 text-white px-8 py-3.5 rounded-xl font-extrabold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-brand-600/20 text-sm">
+                                    <i data-lucide="play" class="fill-current w-5 h-5"></i> WATCH NOW
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col lg:flex-row gap-10">
+                    <!-- Feed Content columns -->
+                    <div class="lg:w-3/4 space-y-12">
+                        ${continueWatchingList.length > 0 ? `
+                        <div class="animate-in fade-in bg-zinc-950/40 p-6 rounded-2xl border border-zinc-900">
+                            <div class="flex items-center justify-between mb-5">
+                                <div class="flex items-center gap-2 text-xl font-bold text-white"><span class="w-1.5 h-6 bg-orange-500 rounded-full block"></span> Continue Watching</div>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">${continueWatchingList.map(m => createCard(m, null, true)).join('')}</div>
+                        </div>` : ''}
+
+                        <div>
+                            <div class="flex items-center justify-between mb-5">
+                                <div class="flex items-center gap-2 text-xl font-bold text-white"><span class="w-1.5 h-6 bg-brand-500 rounded-full block"></span> Hot & Trending</div>
+                                <button onclick="navigateTo('category/Trending')" class="text-xs text-brand-400 hover:text-brand-300 font-semibold transition-colors">View All</button>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">${trending.slice(0,8).map(m => createCard(m)).join('')}</div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-5">
+                                <div class="flex items-center gap-2 text-xl font-bold text-white"><span class="w-1.5 h-6 bg-yellow-500 rounded-full block"></span> Airing Episodes</div>
+                                <button onclick="navigateTo('category/Latest')" class="text-xs text-brand-400 hover:text-brand-300 font-semibold transition-colors">View All</button>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">${latest.map(ep => createCard(ep.media, `Ep ${ep.episode}`)).join('')}</div>
+                        </div>
+                         
+                          <div>
+                            <div class="flex items-center justify-between mb-5">
+                                <div class="flex items-center gap-2 text-xl font-bold text-white"><span class="w-1.5 h-6 bg-emerald-500 rounded-full block"></span> Completed Masterpieces</div>
+                                <button onclick="navigateTo('category/Completed')" class="text-xs text-brand-400 hover:text-brand-300 font-semibold transition-colors">View All</button>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">${completed.map(m => createCard(m)).join('')}</div>
+                        </div>
+                    </div>
+
+                    <!-- Side Schedules & Info Panels -->
+                    <div class="lg:w-1/4 space-y-8">
+                        <div class="bg-zinc-900/30 rounded-2xl p-5 border border-zinc-800 shadow-xl backdrop-blur-sm">
+                            <h3 class="text-base font-bold text-white mb-5 border-b border-zinc-850 pb-3 flex justify-between items-center">
+                                Highest Rated
+                                <span class="text-[9px] bg-zinc-800 text-zinc-400 px-2 py-0.5 rounded uppercase tracking-wider font-bold">All-Time</span>
+                            </h3>
+                            <div class="flex flex-col gap-2">
+                                ${top.map((m, i) => `
+                                    <div onclick="navigateTo('anime/${m.id}')" onmouseenter="prefetchAnime(${m.id})" class="group flex items-center gap-3 p-2 rounded-lg hover:bg-zinc-900/80 cursor-pointer transition-colors border border-transparent hover:border-zinc-800 active:scale-95">
+                                        <span class="text-xl font-black italic w-6 text-center ${i < 3 ? 'text-brand-500' : 'text-zinc-600'}">${i+1}</span>
+                                        <div class="relative w-10 h-14 rounded overflow-hidden flex-shrink-0">
+                                            <img src="${m.coverImage?.medium || ''}" decoding="async" class="w-full h-full object-cover">
+                                        </div>
+                                        <div class="min-w-0 flex-1">
+                                            <h4 class="text-xs font-semibold text-zinc-200 truncate group-hover:text-brand-400 transition-colors">${m.title?.english || m.title?.romaji || ''}</h4>
+                                            <div class="text-[10px] text-green-400 flex items-center gap-0.5 mt-1 font-semibold"><i data-lucide="star" class="w-2.5 h-2.5 fill-current"></i> ${m.averageScore || 0}%</div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="bg-zinc-900/30 rounded-2xl p-5 border border-zinc-800 shadow-xl backdrop-blur-sm">
+                            <h3 class="text-base font-bold text-white mb-5 border-b border-zinc-850 pb-3 flex items-center gap-2">
+                                <i data-lucide="calendar" class="w-4 h-4 text-zinc-400"></i> Airing Calendar
+                            </h3>
+                            <div class="flex flex-col gap-1 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar">
+                                ${schedule.map(s => {
+                                    const d = new Date(s.airingAt * 1000);
+                                    const dayStr = d.toLocaleDateString([], { weekday: 'short' });
+                                    const dateStr = d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+                                    const timeStr = d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+                                    return `
+                                    <div class="flex items-center justify-between text-sm p-2.5 hover:bg-zinc-900/50 rounded-lg group transition-colors border border-transparent hover:border-zinc-800 cursor-pointer" onclick="navigateTo('anime/${s.media?.id}')" onmouseenter="prefetchAnime(${s.media?.id})">
+                                        <div class="flex flex-col items-center justify-center mr-3 min-w-[4rem] text-center">
+                                            <span class="text-[9px] font-black text-brand-400 uppercase tracking-wider mb-0.5">${dayStr}, ${dateStr}</span>
+                                            <span class="text-[10px] font-bold text-zinc-500">${timeStr}</span>
+                                        </div>
+                                        <div class="flex-1 min-w-0 border-l border-zinc-855 pl-3">
+                                            <div class="text-zinc-300 truncate text-xs font-medium group-hover:text-white transition-colors">${s.media?.title?.english || s.media?.title?.romaji || ''}</div>
+                                            <span class="text-brand-500 text-[10px] font-bold mt-0.5 block">Episode ${s.episode}</span>
+                                        </div>
+                                    </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            if (window.lucide) lucide.createIcons();
+            hideInitialLoader();
+        }
+
+        // --- Controller Actions & Filter Handlers ---
+        window.toggleMobileMenu = () => {
+            const m = document.getElementById('mobile-menu');
+            if(m.classList.contains('hidden')) { m.classList.remove('hidden'); m.classList.add('flex'); }
+            else { m.classList.add('hidden'); m.classList.remove('flex'); }
+        };
+
+        window.toggleFilters = (e) => {
+            if(e) e.stopPropagation();
+            document.getElementById('filter-panel').classList.toggle('hidden');
+        }
+
+        const searchInput = document.getElementById('search-input');
+        const suggestBox = document.getElementById('search-suggestions');
+        const clearBtn = document.getElementById('search-clear');
+        let searchTimer;
+
+        window.clearSearch = () => {
+            clearTimeout(searchTimer);
+            searchInput.value = '';
+            clearBtn.classList.add('hidden');
+            suggestBox.classList.add('hidden');
+            searchInput.focus();
+        };
+
+        searchInput.addEventListener('input', (e) => {
+            const val = e.target.value;
+            
+            if (val.length > 0) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+
+            clearTimeout(searchTimer);
+            if(val.length > 0) {
+                document.getElementById('filter-panel').classList.add('hidden');
+                searchTimer = setTimeout(async () => {
+                    const data = await fetchAPI(QUERIES.SEARCH, { search: val, page: 1 });
+                    if(data && data.Page?.media) {
+                        suggestBox.innerHTML = data.Page.media.slice(0, 5).map(m => `
+                            <div onclick="navigateTo('anime/${m.id}'); document.getElementById('search-suggestions').classList.add('hidden'); document.getElementById('search-input').blur();" onmouseenter="prefetchAnime(${m.id})" class="flex items-center gap-3 p-3 hover:bg-zinc-900 cursor-pointer border-b border-zinc-855 last:border-0 transition-colors group active:bg-zinc-850">
+                                <img src="${m.coverImage?.medium || ''}" decoding="async" class="w-10 h-14 object-cover rounded shadow-sm flex-shrink-0">
+                                <div class="min-w-0">
+                                    <div class="text-sm font-bold text-zinc-200 group-hover:text-brand-400 transition-colors line-clamp-1">${m.title?.english || m.title?.romaji || ''}</div>
+                                    <div class="text-xs text-zinc-500">${m.seasonYear || ''} • ${m.format || ''}</div>
+                                </div>
+                            </div>
+                        `).join('');
+                        suggestBox.classList.remove('hidden');
+                    }
+                }, 180); 
+            } else {
+                suggestBox.classList.add('hidden');
+            }
+        });
+
+        searchInput.addEventListener('keydown', (e) => {
+            if(e.key === 'Enter') {
+                clearTimeout(searchTimer);
+                suggestBox.classList.add('hidden');
+                document.getElementById('search-input').blur();
+                navigateTo(`search/${encodeURIComponent(e.target.value)}`);
+            }
+        });
+
+        async function search(variables) {
+            state.view = 'search';
+            showLoading();
+            
+            if (!variables.page) {
+                state.search.page = 1;
+                state.search.variables = variables;
+                state.search.isEpisodes = (variables.type === 'EPISODES');
+            } else {
+                state.search.page = variables.page;
+            }
+
+            let data;
+            if (state.search.isEpisodes) {
+                const vars = { page: state.search.page, now: Math.floor(Date.now() / 1000) };
+                data = await fetchAPI(QUERIES.EPISODES, vars);
+            } else {
+                const finalVars = { page: state.search.page, perPage: 20, sort: 'POPULARITY_DESC', ...state.search.variables };
+                data = await fetchAPI(QUERIES.SEARCH, finalVars);
+            }
+            
+            if (state.view !== 'search') return;
+
+            const container = document.getElementById('app-content');
+            
+            const list = state.search.isEpisodes ? 
+                data?.Page?.airingSchedules?.filter(ep => ep.media && !ep.media.isAdult) : 
+                data?.Page?.media;
+
+            if(!data || !list || list.length === 0) {
+                 container.innerHTML = `
+                    <button onclick="goBack()" class="mb-6 flex items-center gap-2 text-zinc-400 hover:text-white transition-colors group active:scale-95 inline-flex bg-zinc-900/50 pr-4 rounded-full border border-zinc-800">
+                        <div class="p-1.5 rounded-full bg-zinc-800 group-hover:bg-brand-600 transition-colors"><i data-lucide="arrow-left" class="w-4 h-4"></i></div>
+                        <span class="font-semibold text-xs">Back</span>
+                    </button>
+                    <div class="flex flex-col items-center justify-center py-32 text-zinc-500">
+                        <div class="bg-zinc-900/50 p-6 rounded-full mb-4 border border-zinc-855 animate-bounce">
+                            <i data-lucide="frown" class="w-12 h-12 opacity-50 text-brand-400"></i>
+                        </div>
+                        <p class="text-lg font-medium text-white">No matches found in libraries.</p>
+                        <p class="text-sm mt-2">Modify tags, filters, or search term and try again.</p>
+                    </div>`;
+                 if (window.lucide) lucide.createIcons();
+                 return;
+            }
+            
+            state.search.hasNextPage = data.Page?.pageInfo?.hasNextPage || false;
+            
+            let title = 'Discover Catalog';
+            if (state.search.isEpisodes) title = 'Latest Episodes';
+            else if (state.search.variables.genre) title = `${state.search.variables.genre} Genre`;
+            else if (state.search.variables.search) title = `Search Results: "${state.search.variables.search}"`;
+            else if (state.search.variables.format) title = `${state.search.variables.format === 'TV' ? 'TV Series' : state.search.variables.format}`;
+            else if (state.search.variables.sort === 'TRENDING_DESC') title = 'Trending Updates';
+            else if (state.search.variables.sort === 'POPULARITY_DESC') title = 'Top Popular Shows';
+            else if (state.search.variables.status === 'FINISHED') title = 'Recently Finished';
+            else if (state.search.variables.status === 'RELEASING') title = 'Currently Airing';
+
+            container.innerHTML = `
+                <div class="flex items-center justify-between mb-8 border-b border-zinc-900 pb-4">
+                    <div class="flex items-center gap-3">
+                        <button onclick="goBack()" class="p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 transition-colors text-white mr-2 active:scale-95 border border-zinc-800" title="Back">
+                            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                        </button>
+                        <div class="p-2 bg-brand-600 rounded-lg text-white shadow-lg shadow-brand-500/20"><i data-lucide="search" class="w-5 h-5"></i></div>
+                        <h2 class="text-xl md:text-2xl font-bold text-white truncate font-black">${title}</h2>
+                    </div>
+                    <div class="text-zinc-500 text-xs font-semibold bg-zinc-950 px-3.5 py-1.5 rounded-full border border-zinc-900">Page ${state.search.page}</div>
+                </div>
+                
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-y-8 gap-x-5">
+                    ${list.map(item => {
+                        if (state.search.isEpisodes) {
+                            return createCard(item.media, `Ep ${item.episode}`);
+                        } else {
+                            return createCard(item);
+                        }
+                    }).join('')} 
+                </div>
+                
+                <div class="flex justify-center gap-4 mt-12 mb-8">
+                    <button onclick="changeSearchPage(-1)" ${state.search.page === 1 ? 'disabled' : ''} class="flex items-center gap-2 px-6 py-3 rounded-xl font-bold transition-all active:scale-95 ${state.search.page === 1 ? 'bg-zinc-950 text-zinc-600 cursor-not-allowed border border-zinc-900' : 'bg-zinc-900 text-white hover:bg-zinc-850 border border-zinc-800'}">
+                        <i data-lucide="chevron-left" class="w-5 h-5"></i> Previous
+                    </button>
+                    <button onclick="changeSearchPage(1)" ${!state.search.hasNextPage ? 'disabled' : ''} class="flex items-center gap-2 px-6 py-3 rounded-xl font-bold transition-all active:scale-95 ${!state.search.hasNextPage ? 'bg-zinc-950 text-zinc-600 cursor-not-allowed border border-zinc-900' : 'bg-brand-600 text-white hover:bg-brand-500 shadow-lg shadow-brand-600/20'}">
+                        Next <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            `;
+            if (window.lucide) lucide.createIcons();
+            hideInitialLoader();
+        }
+        
+        window.changeSearchPage = (dir) => {
+            const newPage = state.search.page + dir;
+            if (newPage > 0) {
+               search({ ...state.search.variables, page: newPage, type: state.search.isEpisodes ? 'EPISODES' : undefined });
+               window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        };
+
+        window.applyFilters = () => {
+            document.getElementById('filter-panel').classList.add('hidden');
+            const genre = document.getElementById('filter-genre').value;
+            const season = document.getElementById('filter-season').value;
+            const year = document.getElementById('filter-year').value;
+            const format = document.getElementById('filter-format').value;
+            
+            const vars = {};
+            if(genre) vars.genre = genre;
+            if(season) vars.season = season;
+            if(year) vars.seasonYear = parseInt(year);
+            if(format) vars.format = format;
+            
+            search(vars); 
+        };
+
+        function updateNavState(active = 'home') {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-white/10', 'text-white');
+                btn.classList.add('text-zinc-300', 'hover:bg-white/5');
+            });
+            
+            let id = 'nav-home';
+            if (active === 'Movies') id = 'nav-movies';
+            else if (active === 'TV Series') id = 'nav-tv';
+            else if (active === 'Most Popular') id = 'nav-popular';
+            else if (active === 'Watchlist') id = 'nav-watchlist';
+            else if (active === 'Journal') id = 'nav-journal';
+            else if (active === 'home') id = 'nav-home';
+            else return; 
+
+            const btn = document.getElementById(id);
+            if(btn) {
+                btn.classList.add('bg-white/10', 'text-white');
+                btn.classList.remove('text-zinc-300', 'hover:bg-white/5');
+            }
+        }
+
+        // Close dropdown selectors when clicking outside
+        window.addEventListener('click', (e) => {
+            const filterPanel = document.getElementById('filter-panel');
+            const suggestBox = document.getElementById('search-suggestions');
+            const filterBtn = document.getElementById('filter-btn');
+            const searchInput = document.getElementById('search-input');
+
+            if (filterPanel && !filterPanel.classList.contains('hidden') && !filterPanel.contains(e.target) && !filterBtn.contains(e.target)) {
+                filterPanel.classList.add('hidden');
+            }
+
+            if (suggestBox && !suggestBox.classList.contains('hidden') && !suggestBox.contains(e.target) && !searchInput.contains(e.target)) {
+                suggestBox.classList.add('hidden');
+            }
+        });
+
+        // Optimized Episode controls with Instant Partial DOM Update
+        window.changeEpisode = (ep) => {
+            state.player.episode = ep;
+            if (state.currentAnime?.id) {
+                saveHistory(state.currentAnime.id, ep);
+            }
+            
+            // Try updating DOM partially first for 0ms lag
+            const updated = updatePartialEpisodeDOM();
+            if (!updated) {
+                renderDetailsDOM();
+            }
+            
+            document.getElementById('video-player-container')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+
+        window.navEp = (dir) => {
+            if (!state.currentAnime) return;
+            const anime = state.currentAnime;
+            const maxEp = anime.nextAiringEpisode 
+                ? anime.nextAiringEpisode.episode - 1 
+                : (anime.episodes || Infinity);
+
+            const newEp = state.player.episode + dir;
+            if(newEp > 0 && newEp <= maxEp) {
+                changeEpisode(newEp);
+            }
+        };
+
+        window.setLang = (l) => { state.player.lang = l; renderDetailsDOM(); };
+        window.setServer = (s) => { state.player.server = s; renderDetailsDOM(); };
+        window.changeRange = (s) => { state.player.rangeStart = parseInt(s); renderDetailsDOM(); };
+        window.removeHistory = removeHistory;
+
+        // Interactive Key shortcuts listeners
+        document.addEventListener('keydown', (e) => {
+            if(e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            if(e.key === '/') { e.preventDefault(); document.getElementById('search-input').focus(); }
+            if(e.key === 'Escape') {
+                document.getElementById('search-suggestions').classList.add('hidden');
+                document.getElementById('filter-panel').classList.add('hidden');
+                document.getElementById('mobile-menu').classList.add('hidden');
+                closeTrailerModal();
+                toggleShortcutsModal(false);
+                toggleFocusMode(false);
+            }
+            if (e.key.toLowerCase() === 't') {
+                toggleTheaterMode();
+            }
+            if (e.key.toLowerCase() === 'f') {
+                toggleFocusMode();
+            }
+            if(state.view === 'details') {
+                if(e.key === 'ArrowLeft') navEp(-1);
+                if(e.key === 'ArrowRight') navEp(1);
+            }
+        });
+
+        // --- SPA Routing Engine ---
+        function handleCategoryParams(param) {
+            updateNavState(param);
+            switch(param) {
+                case 'Movies': search({ format: 'MOVIE' }); break;
+                case 'TV Series': search({ format: 'TV' }); break;
+                case 'Most Popular': search({ sort: 'POPULARITY_DESC' }); break;
+                case 'Trending': search({ sort: 'TRENDING_DESC' }); break;
+                case 'Latest': search({ type: 'EPISODES' }); break;
+                case 'Completed': search({ status: 'FINISHED', sort: 'END_DATE_DESC', format: 'TV' }); break;
+                default: search({ genre: param });
+            }
+        }
+
+        function handleRoute(route) {
+            const hash = decodeURIComponent(route || '');
+            
+            toggleFocusMode(false);
+            closeTrailerModal();
+            toggleShortcutsModal(false);
+            
+            document.getElementById('search-suggestions')?.classList.add('hidden');
+            document.getElementById('filter-panel')?.classList.add('hidden');
+            document.getElementById('mobile-menu')?.classList.add('hidden');
+            document.getElementById('mobile-menu')?.classList.remove('flex');
+            
+            if (hash.startsWith('anime/')) {
+                const id = hash.split('/')[1];
+                loadDetailsData(parseInt(id)); 
+            } else if (hash.startsWith('category/')) {
+                const param = hash.split('/')[1];
+                handleCategoryParams(param);
+            } else if (hash.startsWith('search/')) {
+                const q = hash.split('/')[1];
+                document.getElementById('search-input').value = q;
+                search({ search: q });
+            } else if (hash === 'watchlist') {
+                renderWatchlistDOM();
+            } else if (hash === 'journal') {
+                renderJournalDOM();
+            } else {
+                initHomeData();
+            }
+        }
+
+        // Initialize Router on Initial Page Load
+        let initialPath = '';
+        try {
+            if (window.location.hash) {
+                initialPath = window.location.hash.slice(1);
+            }
+        } catch(e) {}
+
+        if (initialPath) {
+            appHistoryStack.push(initialPath);
+        }
+        handleRoute(initialPath);
+        
+    </script>
+<script src="capacitor-tv-bridge.js"></script>
+</body>
+</html>
