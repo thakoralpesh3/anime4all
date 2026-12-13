@@ -1,0 +1,12 @@
+{
+  "version": "1.1.0",
+  "versionCode": 2,
+  "name": "Anime4All",
+  "sourceDomain": "anime4all.gt.tc",
+  "releaseUrl": "https://github.com/thakoralpesh3/anime4all",
+  "downloads": {
+    "smartphone": "https://github.com/thakoralpesh3/anime4all/raw/main/Anime4All-smartphone.apk",
+    "android-tv": "https://github.com/thakoralpesh3/anime4all/raw/main/Anime4All-android-tv.apk",
+    "ios": "https://github.com/thakoralpesh3/anime4all/raw/main/Anime4All-ios.ipa"
+  }
+}
