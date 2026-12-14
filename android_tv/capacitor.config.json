@@ -1,0 +1,11 @@
+{
+  "appId": "com.anime4all.tv",
+  "appName": "Anime4All TV",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

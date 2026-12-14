@@ -68,3 +68,46 @@ jobs:
         with:
           name: ios-ipa
           path: ios_app/Anime4All-ios.ipa
+
+      - name: Checkout mobile-agent-testers & install iOS test tools
+        run: |
+          git clone --depth 1 https://github.com/pierridotite/mobile-agent-testers mobile-agent-testers
+          brew install -q cameroncooke/axe/axe
+          python3 -m pip install -q --break-system-packages pillow
+
+      - name: Build Simulator App & Test with mobile-agent-testers
+        env:
+          APP_ID: com.anime4all.ios
+        run: |
+          set -uo pipefail
+          cd ios_app/ios/App
+          xcodebuild build \
+            -project App.xcodeproj \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath "$PWD/build-sim" \
+            CODE_SIGNING_ALLOWED=NO
+          cd ../../..
+
+          python3 mobile-agent-testers/scripts/ios/create_sim.py "iPhone 16" 18 | tee sim.env
+          UDID=$(grep '^UDID=' sim.env | cut -d= -f2)
+          export UDID
+          xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b >/dev/null
+          SIM_APP=$(ls -d ios_app/ios/App/build-sim/Build/Products/Debug-iphonesimulator/*.app | head -n 1)
+          xcrun simctl install "$UDID" "$SIM_APP"
+          xcrun simctl launch "$UDID" "$APP_ID"
+          sleep 7
+          mkdir -p test-reports/ios
+          python3 mobile-agent-testers/scripts/ios/screen.py test-reports/ios 01 | tee test-reports/ios/screen_01.txt
+          bash mobile-agent-testers/scripts/ios/gesture.sh scroll down || true
+          sleep 2
+          python3 mobile-agent-testers/scripts/ios/screen.py test-reports/ios 02 | tee test-reports/ios/screen_02.txt
+          xcrun simctl terminate "$UDID" "$APP_ID" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-test-reports
+          path: test-reports/

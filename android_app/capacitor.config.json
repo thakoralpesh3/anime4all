@@ -1,0 +1,11 @@
+{
+  "appId": "com.anime4all.app",
+  "appName": "Anime4All",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

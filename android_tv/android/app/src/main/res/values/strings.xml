@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Anime4All TV</string>
+    <string name="title_activity_main">Anime4All TV</string>
+    <string name="package_name">com.anime4all.tv</string>
+    <string name="custom_url_scheme">com.anime4all.tv</string>
+</resources>

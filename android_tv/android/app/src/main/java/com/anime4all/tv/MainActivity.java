@@ -1,0 +1,138 @@
+package com.anime4all.tv;
+
+import android.content.pm.ActivityInfo;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.widget.FrameLayout;
+import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebChromeClient;
+
+public class MainActivity extends BridgeActivity {
+    private View customView;
+    private WebChromeClient.CustomViewCallback customViewCallback;
+    private FrameLayout fullscreenContainer;
+    private int originalSystemUiVisibility;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        WebView wv = getBridge().getWebView();
+        if (wv != null) {
+            WebSettings ws = wv.getSettings();
+            ws.setMediaPlaybackRequiresUserGesture(false);
+            ws.setDomStorageEnabled(true);
+            ws.setJavaScriptEnabled(true);
+            ws.setSupportMultipleWindows(false);
+            ws.setJavaScriptCanOpenWindowsAutomatically(false);
+            wv.setFocusable(true);
+            wv.setFocusableInTouchMode(true);
+            wv.requestFocus();
+
+            wv.setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
+                @Override
+                public void onShowCustomView(View view, CustomViewCallback callback) {
+                    if (customView != null) {
+                        onHideCustomView();
+                    }
+                    customView = view;
+                    customViewCallback = callback;
+                    ViewGroup decor = (ViewGroup) getWindow().getDecorView();
+                    originalSystemUiVisibility = decor.getSystemUiVisibility();
+
+                    fullscreenContainer = new FrameLayout(MainActivity.this);
+                    fullscreenContainer.setBackgroundColor(Color.BLACK);
+                    fullscreenContainer.setFocusable(true);
+                    fullscreenContainer.setFocusableInTouchMode(true);
+                    fullscreenContainer.addView(view, new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT
+                    ));
+                    decor.addView(fullscreenContainer, new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT
+                    ));
+                    decor.setSystemUiVisibility(
+                        View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    );
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                    fullscreenContainer.requestFocus();
+                }
+
+                @Override
+                public void onHideCustomView() {
+                    if (customView == null) return;
+                    ViewGroup decor = (ViewGroup) getWindow().getDecorView();
+                    if (fullscreenContainer != null) {
+                        decor.removeView(fullscreenContainer);
+                        fullscreenContainer = null;
+                    }
+                    decor.setSystemUiVisibility(originalSystemUiVisibility);
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                    if (customViewCallback != null) {
+                        customViewCallback.onCustomViewHidden();
+                        customViewCallback = null;
+                    }
+                    customView = null;
+                    WebView webView = getBridge().getWebView();
+                    if (webView != null) webView.requestFocus();
+                }
+            });
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        WebView wv = getBridge().getWebView();
+        if (wv != null && customView == null) {
+            wv.requestFocus();
+        }
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        int code = event.getKeyCode();
+        if (code == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_UP) {
+            if (customView != null) {
+                WebView wv = getBridge().getWebView();
+                if (wv != null && wv.getWebChromeClient() != null) {
+                    wv.getWebChromeClient().onHideCustomView();
+                }
+                return true;
+            }
+            WebView wv = getBridge().getWebView();
+            if (wv != null) {
+                wv.evaluateJavascript("(function(){ return window.__capHandleBack ? window.__capHandleBack() : 'EXIT'; })();", val -> {
+                    if (val == null || val.contains("EXIT")) {
+                        runOnUiThread(() -> finish());
+                    }
+                });
+                return true;
+            }
+        }
+        if (event.getAction() == KeyEvent.ACTION_DOWN && (
+                code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ||
+                code == KeyEvent.KEYCODE_MEDIA_PLAY ||
+                code == KeyEvent.KEYCODE_MEDIA_PAUSE ||
+                code == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD ||
+                code == KeyEvent.KEYCODE_MEDIA_REWIND)) {
+            WebView wv = getBridge().getWebView();
+            if (wv != null) {
+                wv.evaluateJavascript("window.__capMediaKey && window.__capMediaKey(" + code + ");", null);
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+}

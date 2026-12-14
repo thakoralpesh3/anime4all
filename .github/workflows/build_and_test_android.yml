@@ -1,0 +1,130 @@
+name: Build & Test Android APKs
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android_app/**'
+      - 'android_tv/**'
+      - '.github/workflows/build_and_test_android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      - name: Build Smartphone APK
+        working-directory: android_app
+        run: |
+          npm install --no-audit --no-fund
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Build Android TV APK
+        working-directory: android_tv
+        run: |
+          npm install --no-audit --no-fund
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Collect APKs
+        run: |
+          mkdir -p out-apks
+          cp android_app/android/app/build/outputs/apk/debug/app-debug.apk "out-apks/Anime4All-smartphone.apk"
+          cp android_tv/android/app/build/outputs/apk/debug/app-debug.apk "out-apks/Anime4All-android-tv.apk"
+          ls -lh out-apks/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apks
+          path: out-apks/
+
+  test-mobile-agent-testers:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: pierridotite/mobile-agent-testers
+          path: mobile-agent-testers
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-apks
+          path: apks
+
+      - name: Install Pillow for mobile-agent-testers
+        run: python3 -m pip install -q pillow
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: Test Smartphone & TV APKs on Android Emulator with mobile-agent-testers
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            set -uo pipefail
+            mkdir -p test-reports/phone test-reports/tv
+            export ECR_REAL_ADB="$(command -v adb)"
+            export PATH="$PWD/mobile-agent-testers/scripts/android/shim:$PATH"
+
+            echo "=== Testing Smartphone APK (com.anime4all.app) ==="
+            adb wait-for-device
+            adb install -r -g "apks/Anime4All-smartphone.apk"
+            adb logcat -c
+            adb shell monkey -p "com.anime4all.app" -c android.intent.category.LAUNCHER 1
+            sleep 6
+            python3 mobile-agent-testers/scripts/android/screen.py test-reports/phone 01 | tee test-reports/phone/screen_01.txt
+            python3 mobile-agent-testers/scripts/android/crawl.py test-reports/phone/crawl --app-id "com.anime4all.app" --persona anna --taps 24 --minutes 4 || true
+            adb logcat -d -s AndroidRuntime:E capacitor:E > test-reports/phone/logcat_errors.txt || true
+
+            echo "=== Testing Android TV APK (com.anime4all.tv) ==="
+            adb install -r -g "apks/Anime4All-android-tv.apk"
+            adb logcat -c
+            adb shell monkey -p "com.anime4all.tv" -c android.intent.category.LAUNCHER 1
+            sleep 6
+            python3 mobile-agent-testers/scripts/android/screen.py test-reports/tv 01 | tee test-reports/tv/screen_01.txt
+            adb shell input keyevent KEYCODE_DPAD_DOWN
+            sleep 1
+            adb shell input keyevent KEYCODE_DPAD_RIGHT
+            sleep 1
+            adb shell input keyevent KEYCODE_DPAD_CENTER
+            sleep 2
+            python3 mobile-agent-testers/scripts/android/screen.py test-reports/tv 02 | tee test-reports/tv/screen_02.txt
+            adb shell input keyevent KEYCODE_BACK
+            sleep 1
+            python3 mobile-agent-testers/scripts/android/screen.py test-reports/tv 03 | tee test-reports/tv/screen_03.txt
+            adb logcat -d -s AndroidRuntime:E capacitor:E > test-reports/tv/logcat_errors.txt || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-test-reports
+          path: test-reports/
