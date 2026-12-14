@@ -68,10 +68,9 @@
       { id: 'Comedy', label: 'Comedy' },
     ],
     servers: [
-      { id: 'aniembed', label: 'AniEmbed' },
+      { id: 'megaplay', label: 'MegaPlay (HD)' },
       { id: 'anixo', label: 'Anixo' },
-      { id: 'filmu', label: 'Filmu' },
-      { id: 'megaplay', label: 'MegaPlay' },
+      { id: 'aniembed', label: 'AniEmbed' },
     ],
     languages: [
       { id: 'sub', label: 'SUB' },
@@ -107,11 +106,10 @@
     getStreamUrl(item, server, _s, ep, lang) {
       const track = lang || 'sub';
       switch (server) {
-        case 'aniembed': return `https://aniembed.se/e/${item.id}/${ep}?lang=${track}&autoplay=1&t=0`;
-        case 'anixo': return `https://anixo.buzz/embed/ani/${item.id}/${ep}?track=${track}`;
-        case 'filmu': return `https://embed.filmu.in/anime/${item.id}/1/${ep}`;
         case 'megaplay': return `https://megaplay.buzz/stream/ani/${item.id}/${ep}/${track}`;
-        default: return `https://aniembed.se/e/${item.id}/${ep}?lang=${track}&autoplay=1&t=0`;
+        case 'anixo': return `https://anixo.buzz/embed/ani/${item.id}/${ep}?track=${track}`;
+        case 'aniembed': return `https://aniembed.se/e/${item.id}/${ep}?lang=${track}&autoplay=1&t=0`;
+        default: return `https://megaplay.buzz/stream/ani/${item.id}/${ep}/${track}`;
       }
     },
   };

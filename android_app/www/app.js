@@ -20,7 +20,8 @@
     gridFilter: 'all',
     watchlist: [],
     currentItem: null,
-    currentServer: localStorage.getItem(STORAGE_SERVER_KEY) || cfg.servers[0].id,
+    currentStreamUrl: '',
+    currentServer: cfg.servers.some((s) => s.id === localStorage.getItem(STORAGE_SERVER_KEY)) ? localStorage.getItem(STORAGE_SERVER_KEY) : cfg.servers[0].id,
     currentLang: localStorage.getItem(STORAGE_LANG_KEY) || (cfg.languages ? cfg.languages[0].id : 'sub'),
     currentSeason: 1,
     currentEpisode: 1,
@@ -152,7 +153,7 @@
     card.innerHTML = `
       ${rank ? `<div class="card-rank">#${rank}</div>` : ''}
       ${badge ? `<div class="card-badge">${badge}</div>` : ''}
-      <img class="card-poster" src="${poster}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.src='logo.png'" />
+      <img class="card-poster" src="${poster}" alt="${escapeHtml(item.title)}" loading="lazy" onload="if(this.src.includes('archive.org/services/img/')&&this.naturalWidth===180&&this.naturalHeight===180){this.onerror=null;this.src='logo.png';this.style.objectFit='contain';this.style.padding='16px';}" onerror="this.onerror=null;this.src='logo.png';this.style.objectFit='contain';this.style.padding='16px';" />
       <div class="card-info">
         <div class="card-title">${escapeHtml(item.title)}</div>
         <div class="card-sub">${escapeHtml(item.subtitle || item.year || (item.mediaType === 'tv' ? 'Series' : 'Movie'))}</div>
@@ -244,11 +245,15 @@
     });
   }
 
-  async function loadHomeRails() {
+  async function loadHomeRails(retry = true) {
     const container = qs('rails-container');
     container.innerHTML = '<div style="padding:28px;color:#94a3b8;">Loading catalog...</div>';
     try {
       const rails = await cfg.fetchHomeRails(state.activeCategory);
+      if ((!rails || !rails.some((r) => r.items && r.items.length)) && retry) {
+        await new Promise((res) => setTimeout(res, 900));
+        return loadHomeRails(false);
+      }
       state.rails = rails;
       if (rails.length && rails[0].items.length && state.activeCategory === 'all') {
         state.heroItems = rails[0].items.slice(0, 6);
@@ -270,7 +275,11 @@
         container.appendChild(sec);
       });
     } catch (err) {
-      container.innerHTML = `<div style="padding:28px;color:#f87171;">Failed to load data: ${escapeHtml(err.message || err)}</div>`;
+      if (retry) {
+        await new Promise((res) => setTimeout(res, 900));
+        return loadHomeRails(false);
+      }
+      container.innerHTML = `<div style="padding:28px;color:#f87171;">Failed to load data: ${escapeHtml(err.message || err)}<div style="margin-top:12px;"><button class="btn-primary focusable" type="button" onclick="App.reloadHome()">Retry Catalog</button></div></div>`;
     }
   }
 
@@ -504,23 +513,32 @@
         url: cfg.getStreamUrl(state.currentItem, state.currentServer, state.currentSeason, state.currentEpisode, state.currentLang),
       };
     }
+    state.currentStreamUrl = (resolved && resolved.url) ? resolved.url : '';
 
     if (resolved && resolved.kind === 'video' && video) {
       iframe.classList.add('hidden');
       iframe.src = 'about:blank';
       video.classList.remove('hidden');
       video.src = resolved.url;
-      video.onloadeddata = () => loader.classList.add('hidden');
+      const hideLoader = () => loader.classList.add('hidden');
+      video.onloadedmetadata = hideLoader;
+      video.onloadeddata = hideLoader;
+      video.oncanplay = hideLoader;
+      video.onplaying = hideLoader;
+      video.ontimeupdate = hideLoader;
       video.onerror = () => {
         // Fallback to Archive.org embed iframe if direct video fails
         video.classList.add('hidden');
         video.pause();
         video.removeAttribute('src');
         iframe.classList.remove('hidden');
-        iframe.src = cfg.getStreamUrl(state.currentItem, 'archive_embed', state.currentSeason, state.currentEpisode, state.currentLang);
+        const fallbackUrl = cfg.getStreamUrl(state.currentItem, 'archive_embed', state.currentSeason, state.currentEpisode, state.currentLang);
+        state.currentStreamUrl = fallbackUrl;
+        iframe.src = fallbackUrl;
         loader.classList.add('hidden');
       };
       video.play().catch(() => {});
+      setTimeout(hideLoader, 2200);
     } else {
       if (video) {
         video.classList.add('hidden');
@@ -531,8 +549,8 @@
       iframe.referrerPolicy = state.currentServer === 'embedwave' ? 'no-referrer' : 'no-referrer-when-downgrade';
       iframe.src = resolved.url;
       iframe.onload = () => loader.classList.add('hidden');
+      setTimeout(() => loader.classList.add('hidden'), 2800);
     }
-    setTimeout(() => loader.classList.add('hidden'), 3500);
   }
 
   function toggleFullscreen() {
@@ -701,6 +719,10 @@
     navigate,
     closeModal,
     toggleFullscreen,
+    openExternalPlayer: () => {
+      if (state.currentStreamUrl) window.open(state.currentStreamUrl, '_blank', 'noopener,noreferrer');
+    },
+    reloadHome: () => loadHomeRails(true),
     checkForUpdates,
     dismissUpdateBanner: () => {
       const b = qs('update-banner');
@@ -726,7 +748,7 @@
     setupDpadNavigation();
     renderCategoryPills();
     loadHomeRails().finally(hideSplash);
-    setTimeout(hideSplash, 2200);
+    setTimeout(hideSplash, 1100);
     startHeroRotation();
     setTimeout(() => checkForUpdates(false), 1800);
   });
