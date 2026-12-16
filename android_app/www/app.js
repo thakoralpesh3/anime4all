@@ -381,12 +381,17 @@
     const payload = JSON.stringify({ query, variables });
 
     for (let i = 0; i < retries; i++) {
+      let timer = null;
       try {
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        if (ctrl) timer = setTimeout(() => ctrl.abort(), 8000);
         const res = await fetch(ANILIST_API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: payload,
+          signal: ctrl ? ctrl.signal : undefined,
         });
+        if (timer) clearTimeout(timer);
         if (res.status === 429) {
           const delay = Number(res.headers?.get('Retry-After') || 1) * 1000;
           await new Promise((r) => setTimeout(r, delay));
@@ -398,6 +403,7 @@
         if (json.data) setApiCache(cacheKey, json.data);
         return json.data;
       } catch (err) {
+        if (timer) clearTimeout(timer);
         if (i === retries - 1) return null;
         await new Promise((r) => setTimeout(r, 400 * Math.pow(2, i)));
       }
@@ -1359,6 +1365,7 @@
   }
 
   if (typeof module === 'undefined') {
+    if (global.lucide) global.lucide.createIcons();
     let initialPath = '';
     try {
       if (global.location && global.location.hash) initialPath = global.location.hash.slice(1);

@@ -119,13 +119,13 @@
         </button>
 
         <!-- Logo -->
-        <button type="button" class="flex items-center gap-2 cursor-pointer group active:scale-95 transition-transform bg-transparent border-0 p-1 text-left" onclick="navigateTo('')" aria-label="Anime4All Home">
+        <button type="button" class="flex items-center gap-2 cursor-pointer group active:scale-95 transition-transform bg-transparent border-0 p-1 text-left flex-shrink-0" onclick="navigateTo('')" aria-label="Anime4All Home">
           <div class="relative w-9 h-9 flex-shrink-0 flex items-center justify-center">
             <img src="logo.png" alt="Anime4All" class="w-9 h-9 object-contain drop-shadow-[0_0_12px_rgba(168,85,247,0.5)]" />
           </div>
-          <span class="text-base sm:text-lg font-bold tracking-tight hidden sm:flex items-center whitespace-nowrap">
+          <span class="text-sm sm:text-lg font-black tracking-tight flex items-center whitespace-nowrap">
             <span>Anime</span><span class="text-brand-500">4All</span>
-            <span class="text-[10px] bg-brand-500/15 text-brand-400 border border-brand-500/30 font-black rounded-md px-1.5 py-0.5 ml-1.5 select-none">PREMIUM</span>
+            <span class="hidden sm:inline-block text-[10px] bg-brand-500/15 text-brand-400 border border-brand-500/30 font-black rounded-md px-1.5 py-0.5 ml-1.5 select-none">PREMIUM</span>
           </span>
         </button>
 
@@ -146,7 +146,8 @@
           <div class="pl-3 flex items-center text-zinc-500 group-focus-within:text-brand-400" aria-hidden="true">
             <i data-lucide="search" class="w-4 h-4"></i>
           </div>
-          <input type="search" id="search-input" placeholder="Search anime..." aria-label="Search anime" class="w-full bg-transparent text-zinc-200 py-2 px-2.5 focus:outline-none placeholder:text-zinc-500 text-sm h-12" autocomplete="off" />
+          <label for="search-input" class="sr-only">Search anime</label>
+          <input type="search" id="search-input" title="Search anime" placeholder="Search anime..." aria-label="Search anime" class="w-full bg-transparent text-zinc-200 py-2 px-2.5 focus:outline-none placeholder:text-zinc-500 text-sm h-12" autocomplete="off" />
           <button type="button" id="search-clear" onclick="clearSearch()" aria-label="Clear Search" class="hidden p-2 text-zinc-400 hover:text-white transition-colors flex items-center justify-center">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>

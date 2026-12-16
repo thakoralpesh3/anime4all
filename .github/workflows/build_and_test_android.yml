@@ -161,24 +161,29 @@ jobs:
             adb install -r -g "apks/Anime4All-smartphone.apk"
             adb logcat -c
             adb shell monkey -p "com.anime4all.app" -c android.intent.category.LAUNCHER 1
-            sleep 12
-            python3 mobile-agent-testers/scripts/android/screen.py test-reports/phone 01 | tee test-reports/phone/screen_01.txt
-            python3 mobile-agent-testers/scripts/android/crawl.py test-reports/phone/crawl --app-id "com.anime4all.app" --persona anna --taps 30 --minutes 5 || true
+            sleep 10
+            # First dump warms up Chromium WebView accessibility tree, then wait for catalog render
+            adb shell uiautomator dump /data/local/tmp/warmup.xml >/dev/null 2>&1 || true
+            sleep 4
+            python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/phone" 01 | tee test-reports/phone/screen_01.txt
+            python3 mobile-agent-testers/scripts/android/crawl.py "$PWD/test-reports/phone/crawl" --app-id "com.anime4all.app" --persona anna --taps 24 --minutes 4 || true
 
-            # Exercise core JioHotstar-style phone flows & landscape player
+            # Exercise core JioHotstar-style phone flows: Watch Now -> Details -> Watchlist -> Notebook -> Back
             adb shell monkey -p "com.anime4all.app" -c android.intent.category.LAUNCHER 1
             sleep 6
-            adb shell input tap 540 1000
-            sleep 5
-            python3 mobile-agent-testers/scripts/android/screen.py test-reports/phone 02 | tee test-reports/phone/screen_02.txt
-            adb shell settings put system user_rotation 1
-            sleep 2
-            python3 mobile-agent-testers/scripts/android/screen.py test-reports/phone 03 | tee test-reports/phone/screen_03.txt
-            adb shell settings put system user_rotation 0
-            sleep 1
+            # Tap WATCH NOW button on hero (305, 1073) to open Anime Details + Player
+            adb shell input tap 305 1073
+            sleep 6
+            python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/phone" 02 | tee test-reports/phone/screen_02.txt
+            # Tap Back to return to Home, then Watchlist & Notebook bottom tabs
             adb shell input keyevent KEYCODE_BACK
             sleep 2
-            python3 mobile-agent-testers/scripts/android/screen.py test-reports/phone 04 | tee test-reports/phone/screen_04.txt
+            adb shell input tap 757 2265
+            sleep 3
+            python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/phone" 03 | tee test-reports/phone/screen_03.txt
+            adb shell input tap 971 2265
+            sleep 3
+            python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/phone" 04 | tee test-reports/phone/screen_04.txt
             adb logcat -d -s AndroidRuntime:E capacitor:E WebViewChromium:E > test-reports/phone/logcat_errors.txt || true
 
             echo "=== Testing Android TV APK (com.anime4all.tv) ==="
