@@ -8,5 +8,12 @@
     "smartphone": "https://github.com/thakoralpesh3/anime4all/raw/main/Anime4All-smartphone.apk",
     "android-tv": "https://github.com/thakoralpesh3/anime4all/raw/main/Anime4All-android-tv.apk",
     "ios": "https://github.com/thakoralpesh3/anime4all/raw/main/Anime4All-ios.ipa"
+  },
+  "platforms": {
+    "smartphone": {
+      "version": "1.2.0",
+      "versionCode": 3,
+      "download": "https://github.com/thakoralpesh3/anime4all/raw/main/Anime4All-smartphone.apk"
+    }
   }
 }
