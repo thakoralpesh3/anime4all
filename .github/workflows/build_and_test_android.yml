@@ -66,10 +66,27 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleRelease --no-daemon
 
-      - name: Verify Smartphone APK Signatures & Badging
+      - name: Sign & Verify Smartphone APK (v1 + v2 + v3)
+        env:
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          UNSIGNED="android_app/android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          ALIGNED="android_app/android/app/build/outputs/apk/release/app-release-aligned.apk"
           APK="android_app/android/app/build/outputs/apk/release/app-release.apk"
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$UNSIGNED" "$ALIGNED"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$ANDROID_KEYSTORE_PATH" \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass "env:ANDROID_KEYSTORE_PASSWORD" \
+            --key-pass "env:ANDROID_KEY_PASSWORD" \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "$APK" \
+            "$ALIGNED"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" | tee /tmp/apksig.txt
           grep -q "Verified using v1 scheme (JAR signing): true" /tmp/apksig.txt
           grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" /tmp/apksig.txt
