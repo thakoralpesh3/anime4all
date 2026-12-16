@@ -163,6 +163,12 @@ select,
   min-width: 48px;
 }
 
+select,
+select option {
+  background-color: #111118;
+  color: #f4f4f5;
+}
+
 /* Top Sticky Nav Safe Area */
 .top-nav {
   padding-top: var(--safe-top);

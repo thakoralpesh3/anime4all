@@ -175,6 +175,12 @@ jobs:
             adb shell input tap 305 1073
             sleep 6
             python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/phone" 02 | tee test-reports/phone/screen_02.txt
+            # Tap Enter Fullscreen (620, 1665) and verify fullscreen/landscape mode, then Back to exit fullscreen
+            adb shell input tap 620 1665
+            sleep 2
+            python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/phone" 05 | tee test-reports/phone/screen_05.txt
+            adb shell input keyevent KEYCODE_BACK
+            sleep 1
             # Tap Back to return to Home, then Watchlist & Notebook bottom tabs
             adb shell input keyevent KEYCODE_BACK
             sleep 2
