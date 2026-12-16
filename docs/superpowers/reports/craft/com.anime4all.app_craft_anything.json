@@ -1,0 +1,23 @@
+{
+  "source_repo": "https://github.com/storytold/craft-anything",
+  "local_repo": "/home/alpesh/craft-anything",
+  "craft_anything_version": "0.7.0",
+  "target_type": "web-to-apk",
+  "app_name": "Anime4All",
+  "package_name": "com.anime4all.app",
+  "web_url": "http://anime4all.gt.tc",
+  "source_dir": "/home/alpesh/anime4all/android_app/www",
+  "apk_path": null,
+  "framework": "capacitor",
+  "permissions": [
+    "android.permission.INTERNET"
+  ],
+  "repairs": [],
+  "cli_available": false,
+  "cli_path": null,
+  "cli_triage": null,
+  "recommended_commands": {
+    "triage": "craft-anything-cli --json triage http://anime4all.gt.tc",
+    "rebuild": "craft-anything-cli rebuild http://anime4all.gt.tc"
+  }
+}

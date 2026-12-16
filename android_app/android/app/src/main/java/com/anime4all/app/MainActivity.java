@@ -1,6 +1,7 @@
 package com.anime4all.app;
 
 import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.KeyEvent;
@@ -32,6 +33,8 @@ public class MainActivity extends BridgeActivity {
             ws.setJavaScriptCanOpenWindowsAutomatically(false);
             wv.setFocusable(true);
             wv.setFocusableInTouchMode(true);
+            wv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+            WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0);
             wv.requestFocus();
 
             wv.setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
@@ -65,7 +68,7 @@ public class MainActivity extends BridgeActivity {
                         | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
                         | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                     );
-                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
                     fullscreenContainer.requestFocus();
                 }
 

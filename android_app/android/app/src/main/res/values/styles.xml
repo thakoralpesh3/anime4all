@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="colorPrimary">#0f1014</item>
-        <item name="colorPrimaryDark">#0f1014</item>
-        <item name="colorAccent">#00d4ff</item>
+        <item name="colorPrimary">#030303</item>
+        <item name="colorPrimaryDark">#030303</item>
+        <item name="colorAccent">#8b5cf6</item>
     </style>
 
     <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
-        <item name="android:background">#0f1014</item>
-        <item name="android:windowBackground">#0f1014</item>
-        <item name="android:statusBarColor">#0f1014</item>
-        <item name="android:navigationBarColor">#0f1014</item>
+        <item name="android:background">#030303</item>
+        <item name="android:windowBackground">#030303</item>
+        <item name="android:statusBarColor">#030303</item>
+        <item name="android:navigationBarColor">#030303</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
-        <item name="windowSplashScreenBackground">#0f1014</item>
+        <item name="windowSplashScreenBackground">#030303</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>

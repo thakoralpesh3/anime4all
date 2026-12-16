@@ -1,10 +1,17 @@
 {
   "name": "anime4all-app",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/input.css -o ./www/tailwind.css --minify",
+    "test": "node tests/verify_assets.mjs && node --test tests/app.test.mjs"
+  },
   "dependencies": {
     "@capacitor/core": "9.1.0",
     "@capacitor/cli": "8.6.3",
     "@capacitor/android": "9.1.0"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
   }
 }

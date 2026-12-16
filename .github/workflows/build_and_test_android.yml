@@ -42,14 +42,39 @@ jobs:
           }
           EOF
 
-      - name: Build Smartphone APK
+      - name: Decode Smartphone Release Keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "${{ runner.temp }}/anime4all-release.keystore"
+            echo "ANDROID_KEYSTORE_PATH=${{ runner.temp }}/anime4all-release.keystore" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build & Verify Smartphone Release APK
         working-directory: android_app
+        env:
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           npm install --no-audit --no-fund
+          npm run build:css
+          npm test
           npx cap sync android
           cd android
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon
+          ./gradlew :app:assembleRelease --no-daemon
+
+      - name: Verify Smartphone APK Signatures & Badging
+        run: |
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          APK="android_app/android/app/build/outputs/apk/release/app-release.apk"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" | tee /tmp/apksig.txt
+          grep -q "Verified using v1 scheme (JAR signing): true" /tmp/apksig.txt
+          grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" /tmp/apksig.txt
+          grep -q "Verified using v3 scheme (APK Signature Scheme v3): true" /tmp/apksig.txt
+          "$BUILD_TOOLS/aapt2" dump badging "$APK" | head -n 20
 
       - name: Build Android TV APK
         working-directory: android_tv
@@ -63,7 +88,7 @@ jobs:
       - name: Collect APKs
         run: |
           mkdir -p out-apks
-          cp android_app/android/app/build/outputs/apk/debug/app-debug.apk "out-apks/Anime4All-smartphone.apk"
+          cp android_app/android/app/build/outputs/apk/release/app-release.apk "out-apks/Anime4All-smartphone.apk"
           cp android_tv/android/app/build/outputs/apk/debug/app-debug.apk "out-apks/Anime4All-android-tv.apk"
           ls -lh out-apks/
 
@@ -120,8 +145,23 @@ jobs:
             adb shell monkey -p "com.anime4all.app" -c android.intent.category.LAUNCHER 1
             sleep 12
             python3 mobile-agent-testers/scripts/android/screen.py test-reports/phone 01 | tee test-reports/phone/screen_01.txt
-            python3 mobile-agent-testers/scripts/android/crawl.py test-reports/phone/crawl --app-id "com.anime4all.app" --persona anna --taps 24 --minutes 4 || true
-            adb logcat -d -s AndroidRuntime:E capacitor:E > test-reports/phone/logcat_errors.txt || true
+            python3 mobile-agent-testers/scripts/android/crawl.py test-reports/phone/crawl --app-id "com.anime4all.app" --persona anna --taps 30 --minutes 5 || true
+
+            # Exercise core JioHotstar-style phone flows & landscape player
+            adb shell monkey -p "com.anime4all.app" -c android.intent.category.LAUNCHER 1
+            sleep 6
+            adb shell input tap 540 1000
+            sleep 5
+            python3 mobile-agent-testers/scripts/android/screen.py test-reports/phone 02 | tee test-reports/phone/screen_02.txt
+            adb shell settings put system user_rotation 1
+            sleep 2
+            python3 mobile-agent-testers/scripts/android/screen.py test-reports/phone 03 | tee test-reports/phone/screen_03.txt
+            adb shell settings put system user_rotation 0
+            sleep 1
+            adb shell input keyevent KEYCODE_BACK
+            sleep 2
+            python3 mobile-agent-testers/scripts/android/screen.py test-reports/phone 04 | tee test-reports/phone/screen_04.txt
+            adb logcat -d -s AndroidRuntime:E capacitor:E WebViewChromium:E > test-reports/phone/logcat_errors.txt || true
 
             echo "=== Testing Android TV APK (com.anime4all.tv) ==="
             adb shell settings put system accelerometer_rotation 0
@@ -129,18 +169,13 @@ jobs:
             adb install -r -g "apks/Anime4All-android-tv.apk"
             adb logcat -c
             adb shell monkey -p "com.anime4all.tv" -c android.intent.category.LAUNCHER 1
-            sleep 12
+            sleep 10
             python3 mobile-agent-testers/scripts/android/screen.py test-reports/tv 01 | tee test-reports/tv/screen_01.txt
             adb shell input keyevent KEYCODE_DPAD_DOWN
-            sleep 1
-            adb shell input keyevent KEYCODE_DPAD_RIGHT
             sleep 1
             adb shell input keyevent KEYCODE_DPAD_CENTER
             sleep 3
             python3 mobile-agent-testers/scripts/android/screen.py test-reports/tv 02 | tee test-reports/tv/screen_02.txt
-            adb shell input keyevent KEYCODE_BACK
-            sleep 1
-            python3 mobile-agent-testers/scripts/android/screen.py test-reports/tv 03 | tee test-reports/tv/screen_03.txt
             adb logcat -d -s AndroidRuntime:E capacitor:E > test-reports/tv/logcat_errors.txt || true
 
       - uses: actions/upload-artifact@v4

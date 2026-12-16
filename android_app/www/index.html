@@ -1,173 +1,291 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark style-scroll" style="scroll-behavior: smooth;">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer-when-downgrade" />
-  <title>OTT Streaming</title>
+  <meta name="theme-color" content="#030303" />
+  <title>Anime4All - Ultimate Anime Hub</title>
+  <link rel="stylesheet" href="tailwind.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <!-- Splash Screen -->
-  <div id="splash" class="splash">
-    <div class="splash-inner">
-      <img id="splash-logo" src="logo.png" alt="Logo" class="splash-logo" />
-      <div id="splash-title" class="splash-title"></div>
-      <div class="splash-loader"><span></span></div>
+<body class="flex flex-col min-h-screen antialiased selection:bg-brand-500/30 selection:text-brand-200 overflow-x-hidden bg-darkBg text-zinc-100">
+
+  <!-- Global Fullscreen Initial Preloader Animation -->
+  <div id="app-preloader" class="fixed inset-0 w-full h-full h-[100dvh] z-[9999] flex flex-col items-center justify-center bg-[#030303] overflow-hidden select-none transition-all duration-500 ease-out" role="status" aria-label="Loading Anime4All">
+    <div class="relative flex items-center justify-center pointer-events-none">
+      <div class="absolute w-36 h-36 rounded-full bg-brand-600/25 blur-2xl animate-pulse"></div>
+      <div class="absolute w-24 h-24 rounded-full bg-fuchsia-500/20 blur-xl animate-ping opacity-60" style="animation-duration: 2.4s;"></div>
+      <div class="w-24 h-24 rounded-full border-2 border-dashed border-brand-500/30 animate-spin" style="animation-duration: 9s;"></div>
+      <div class="absolute w-16 h-16 rounded-full border-2 border-t-brand-500 border-r-transparent border-b-fuchsia-500 border-l-transparent animate-spin" style="animation-duration: 1.1s;"></div>
+      <div class="absolute w-12 h-12 rounded-2xl flex items-center justify-center text-white drop-shadow-[0_0_16px_rgba(168,85,247,0.7)]">
+        <img src="logo.png" alt="Anime4All" class="w-12 h-12 object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <svg viewBox="0 0 100 100" class="w-12 h-12 hidden" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M50 12C47 12 43 15 41 21L18 75C15 80 18 85 24 85C28 85 32 82 34 78L42 60C45 54 52 51 58 53L64 55C69 57 73 53 74 48C75 43 72 38 67 36L55 30L50 12Z" fill="#9333ea"/>
+          <path d="M50 12L56 22L77 75C80 81 85 84 88 81C91 78 89 73 86 67L59 19C57 14 54 12 50 12Z" fill="#a855f7"/>
+          <polygon points="47,44 56,49.5 47,55" fill="#38bdf8"/>
+        </svg>
+      </div>
+    </div>
+    <div class="mt-6 flex flex-col items-center gap-2.5 max-w-[90vw] text-center pointer-events-none">
+      <div class="flex items-center gap-1.5 text-xl font-black tracking-tight text-white drop-shadow-md">
+        <span>Anime</span><span class="text-brand-500">4All</span>
+        <span class="text-[9px] bg-brand-500/15 text-brand-400 border border-brand-500/30 font-black rounded-md px-2 py-0.5 ml-1 tracking-wider uppercase">PREMIUM</span>
+      </div>
+      <div class="w-44 max-w-[80vw] h-1 bg-zinc-900 rounded-full overflow-hidden relative border border-zinc-800/80 shadow-inner">
+        <div class="preloader-bar absolute top-0 bottom-0 bg-gradient-to-r from-brand-600 via-fuchsia-400 to-brand-400 rounded-full"></div>
+      </div>
+      <span class="text-[10px] font-bold text-zinc-500 tracking-widest uppercase animate-pulse">Entering Stream Gateway...</span>
     </div>
   </div>
 
-  <!-- App Shell -->
-  <div id="app" class="app-shell">
-    <!-- Left Navigation Rail (TV/Tablet/Desktop) & Bottom Bar (Smartphone) -->
-    <nav id="nav-rail" class="nav-rail" aria-label="Primary Navigation">
-      <div class="nav-brand" onclick="App.navigate('home')">
-        <img id="nav-logo" src="logo.png" alt="Logo" class="nav-logo" />
-      </div>
-      <div class="nav-items">
-        <button class="nav-btn focusable active" data-tab="home" tabindex="0">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-10.5z"/></svg>
-          <span>Home</span>
-        </button>
-        <button class="nav-btn focusable" data-tab="search" tabindex="0">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-          <span>Search</span>
-        </button>
-        <button class="nav-btn focusable" data-tab="series" tabindex="0">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M8 2l4 4 4-4"/></svg>
-          <span id="nav-series-label">Series</span>
-        </button>
-        <button class="nav-btn focusable" data-tab="movies" tabindex="0">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></svg>
-          <span>Movies</span>
-        </button>
-        <button class="nav-btn focusable" data-tab="mylist" tabindex="0">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-          <span>My List</span>
-        </button>
-        <button class="nav-btn focusable" data-tab="settings" tabindex="0">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.42 1.09H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span>Settings</span>
-        </button>
-      </div>
-    </nav>
+  <!-- Focus Dimming Backdrop Overlay -->
+  <div id="focus-overlay" onclick="toggleFocusMode(false)"></div>
 
-    <!-- Main Content -->
-    <main id="main-content" class="main-content">
-      <!-- Mobile Top Header -->
-      <header class="mobile-header">
-        <div class="mobile-brand">
-          <img id="mobile-logo" src="logo.png" alt="Logo" class="mobile-logo" />
-          <span id="mobile-brand-name" class="mobile-brand-name"></span>
+  <!-- Notification Toasts Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[200] flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Global YouTube Trailer Modal -->
+  <div id="trailer-modal" class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md hidden fade-in" role="dialog" aria-modal="true" aria-label="Trailer Player">
+    <div class="relative bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-4xl overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-zinc-800 flex justify-between items-center bg-zinc-900/40">
+        <h3 class="text-white font-bold flex items-center gap-2 text-sm md:text-base">
+          <i data-lucide="video" class="w-5 h-5 text-red-500"></i> <span id="trailer-modal-title">Watch Trailer</span>
+        </h3>
+        <button type="button" onclick="closeTrailerModal()" aria-label="Close Trailer" class="p-2 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-lg transition-all active:scale-90 flex items-center justify-center">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="relative w-full aspect-video bg-black">
+        <iframe id="trailer-iframe" src="" title="Anime Trailer" class="absolute top-0 left-0 w-full h-full" frameborder="0" allow="autoplay; encrypted-media; gyroscope" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keyboard / Remote Shortcut Guide Modal -->
+  <div id="shortcuts-modal" class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden fade-in" role="dialog" aria-modal="true" aria-label="Remote and Keyboard Shortcuts">
+    <div class="bg-panelBg border border-borderLine rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-borderLine pb-3">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="keyboard" class="text-brand-400 w-5 h-5"></i> Controls &amp; App Info
+        </h3>
+        <button type="button" onclick="toggleShortcutsModal(false)" aria-label="Close Controls Modal" class="p-2 hover:bg-zinc-800 rounded-lg text-zinc-400 hover:text-white transition-colors flex items-center justify-center">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
+          <span class="text-zinc-400">App Version</span>
+          <span id="modal-app-version" class="font-mono text-xs text-brand-400 font-bold">v1.2.0</span>
         </div>
-        <button class="icon-btn focusable" onclick="App.navigate('search')" aria-label="Search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-        </button>
-      </header>
+        <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
+          <span class="text-zinc-400">Update Status</span>
+          <span id="modal-update-status" class="text-xs text-zinc-300">Checking...</span>
+        </div>
+        <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
+          <span class="text-zinc-400">D-Pad / Arrows</span>
+          <kbd class="px-2 py-1 bg-zinc-900 border border-zinc-800 rounded text-[11px] font-mono text-zinc-300">Move Focus</kbd>
+        </div>
+        <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
+          <span class="text-zinc-400">Search Hub</span>
+          <kbd class="px-2 py-1 bg-zinc-900 border border-zinc-800 rounded text-[11px] font-mono text-zinc-300">/</kbd>
+        </div>
+        <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
+          <span class="text-zinc-400">Previous / Next Episode</span>
+          <kbd class="px-2 py-1 bg-zinc-900 border border-zinc-800 rounded text-[11px] font-mono text-zinc-300">Left / Right</kbd>
+        </div>
+        <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
+          <span class="text-zinc-400">Lights Out (Focus) / Theater</span>
+          <kbd class="px-2 py-1 bg-zinc-900 border border-zinc-800 rounded text-[11px] font-mono text-zinc-300">F / T</kbd>
+        </div>
+        <div class="flex justify-between items-center py-1.5">
+          <span class="text-zinc-400">Close Panels / Back</span>
+          <kbd class="px-2 py-1 bg-zinc-900 border border-zinc-800 rounded text-[11px] font-mono text-zinc-300">Esc / Back</kbd>
+        </div>
+      </div>
+      <button type="button" onclick="checkForUpdates(true)" class="w-full py-3 bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2">
+        <i data-lucide="refresh-cw" class="w-4 h-4"></i> Check for Updates Now
+      </button>
+    </div>
+  </div>
 
-      <!-- Auto-Update Notification Banner -->
-      <div id="update-banner" class="update-banner hidden" role="region" aria-label="App Update">
-        <span id="update-banner-text">New version available</span>
-        <div class="update-banner-actions">
-          <a id="update-download-link" class="btn-primary focusable" target="_blank" rel="noopener noreferrer" href="#">Update Now</a>
-          <button id="update-dismiss-btn" class="btn-ghost focusable" type="button" onclick="App.dismissUpdateBanner()">Later</button>
+  <!-- Sticky Header Navigation -->
+  <nav class="top-nav sticky top-0 z-50 bg-darkBg/95 backdrop-blur-md border-b border-borderLine transition-all" aria-label="Top Navigation">
+    <div class="container mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <div class="flex items-center gap-2 sm:gap-4 md:gap-6 min-w-0">
+        <!-- Mobile Menu Toggle -->
+        <button type="button" onclick="toggleMobileMenu()" aria-label="Open Navigation Menu" class="md:hidden text-zinc-300 hover:text-white p-2 rounded-lg hover:bg-white/5 transition-all active:scale-95 flex items-center justify-center">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+
+        <!-- Logo -->
+        <button type="button" class="flex items-center gap-2 cursor-pointer group active:scale-95 transition-transform bg-transparent border-0 p-1 text-left" onclick="navigateTo('')" aria-label="Anime4All Home">
+          <div class="relative w-9 h-9 flex-shrink-0 flex items-center justify-center">
+            <img src="logo.png" alt="Anime4All" class="w-9 h-9 object-contain drop-shadow-[0_0_12px_rgba(168,85,247,0.5)]" />
+          </div>
+          <span class="text-base sm:text-lg font-bold tracking-tight hidden sm:flex items-center whitespace-nowrap">
+            <span>Anime</span><span class="text-brand-500">4All</span>
+            <span class="text-[10px] bg-brand-500/15 text-brand-400 border border-brand-500/30 font-black rounded-md px-1.5 py-0.5 ml-1.5 select-none">PREMIUM</span>
+          </span>
+        </button>
+
+        <!-- Desktop & Tablet Navigation Pills -->
+        <div class="hidden md:flex gap-1 bg-zinc-900/50 p-1 rounded-full border border-zinc-800/85" id="desktop-nav">
+          <button type="button" onclick="navigateTo('')" id="nav-home" class="nav-btn px-4 py-2 text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/5 rounded-full transition-all active:scale-95">Home</button>
+          <button type="button" onclick="navigateTo('category/Movies')" id="nav-movies" class="nav-btn px-4 py-2 text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/5 rounded-full transition-all active:scale-95">Movies</button>
+          <button type="button" onclick="navigateTo('category/TV Series')" id="nav-tv" class="nav-btn px-4 py-2 text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/5 rounded-full transition-all active:scale-95">Series</button>
+          <button type="button" onclick="navigateTo('category/Most Popular')" id="nav-popular" class="nav-btn px-4 py-2 text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/5 rounded-full transition-all active:scale-95">Popular</button>
+          <button type="button" onclick="navigateTo('watchlist')" id="nav-watchlist" class="nav-btn px-4 py-2 text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/5 rounded-full transition-all active:scale-95 flex items-center gap-1"><i data-lucide="bookmark" class="w-3.5 h-3.5 text-brand-400"></i> Watchlist</button>
+          <button type="button" onclick="navigateTo('journal')" id="nav-journal" class="nav-btn px-4 py-2 text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/5 rounded-full transition-all active:scale-95 flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5 text-emerald-400"></i> Notebook</button>
         </div>
       </div>
 
-      <!-- Home / Rails View -->
-      <section id="view-home" class="view active">
-        <div id="hero-container" class="hero-container"></div>
-        <div id="category-pills" class="category-pills"></div>
-        <div id="rails-container" class="rails-container"></div>
-      </section>
+      <!-- Search Area -->
+      <div class="flex-grow max-w-sm md:max-w-md relative z-50 ml-auto" id="search-container">
+        <div class="group flex shadow-lg rounded-full overflow-hidden bg-zinc-900/50 border border-zinc-800 focus-within:ring-2 focus-within:ring-brand-500/50 focus-within:border-brand-500 transition-all items-center min-h-[48px]">
+          <div class="pl-3 flex items-center text-zinc-500 group-focus-within:text-brand-400" aria-hidden="true">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </div>
+          <input type="search" id="search-input" placeholder="Search anime..." aria-label="Search anime" class="w-full bg-transparent text-zinc-200 py-2 px-2.5 focus:outline-none placeholder:text-zinc-500 text-sm h-12" autocomplete="off" />
+          <button type="button" id="search-clear" onclick="clearSearch()" aria-label="Clear Search" class="hidden p-2 text-zinc-400 hover:text-white transition-colors flex items-center justify-center">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="filter-btn" onclick="toggleFilters(event)" aria-label="Advanced Filters" class="px-3 border-l border-zinc-800 text-zinc-400 hover:text-brand-400 hover:bg-white/5 transition-colors h-12 flex items-center justify-center">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          </button>
+        </div>
 
-      <!-- Search View -->
-      <section id="view-search" class="view">
-        <div class="view-header">
-          <h2>Search</h2>
-          <div class="search-box">
-            <input id="search-input" type="search" class="search-input focusable" placeholder="Movies, shows, genres..." autocomplete="off" />
-            <button id="search-clear" class="search-clear focusable" onclick="App.clearSearch()">Clear</button>
+        <!-- Live Search Suggestions -->
+        <div id="search-suggestions" class="absolute top-full left-0 right-0 mt-2 bg-panelBg border border-borderLine rounded-xl shadow-2xl overflow-hidden hidden ring-1 ring-white/10"></div>
+
+        <!-- Filtering Selection Overlay Panel -->
+        <div id="filter-panel" class="absolute top-full right-0 mt-2 w-72 max-w-[90vw] bg-panelBg border border-borderLine rounded-xl shadow-2xl p-4 hidden ring-1 ring-white/10 backdrop-blur-xl">
+          <div class="grid grid-cols-2 gap-3 mb-4">
+            <div class="col-span-2">
+              <label for="filter-genre" class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1 block">Genre</label>
+              <select id="filter-genre" class="w-full bg-darkBg border border-zinc-800 text-zinc-300 rounded-lg px-2 py-2 text-sm outline-none focus:border-brand-500">
+                <option value="">Any Genre</option>
+                <option value="Action">Action</option><option value="Adventure">Adventure</option><option value="Comedy">Comedy</option>
+                <option value="Drama">Drama</option><option value="Fantasy">Fantasy</option><option value="Romance">Romance</option>
+                <option value="Sci-Fi">Sci-Fi</option><option value="Slice of Life">Slice of Life</option><option value="Sports">Sports</option>
+                <option value="Supernatural">Supernatural</option><option value="Thriller">Thriller</option><option value="Mystery">Mystery</option>
+              </select>
+            </div>
+            <div>
+              <label for="filter-season" class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1 block">Season</label>
+              <select id="filter-season" class="w-full bg-darkBg border border-zinc-800 text-zinc-300 rounded-lg px-2 py-2 text-sm outline-none focus:border-brand-500">
+                <option value="">Any</option>
+                <option value="WINTER">Winter</option><option value="SPRING">Spring</option>
+                <option value="SUMMER">Summer</option><option value="FALL">Fall</option>
+              </select>
+            </div>
+            <div>
+              <label for="filter-year" class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1 block">Year</label>
+              <select id="filter-year" class="w-full bg-darkBg border border-zinc-800 text-zinc-300 rounded-lg px-2 py-2 text-sm outline-none focus:border-brand-500">
+                <option value="">Any</option>
+              </select>
+            </div>
+            <div class="col-span-2">
+              <label for="filter-format" class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1 block">Format</label>
+              <select id="filter-format" class="w-full bg-darkBg border border-zinc-800 text-zinc-300 rounded-lg px-2 py-2 text-sm outline-none focus:border-brand-500">
+                <option value="">Any Format</option>
+                <option value="TV">TV Show</option><option value="MOVIE">Movie</option><option value="OVA">OVA</option><option value="SPECIAL">Special</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-3 border-t border-zinc-850">
+            <button type="button" onclick="toggleFilters(event)" class="px-4 py-2 text-xs font-medium text-zinc-400 hover:text-white active:scale-95 transition-transform">Cancel</button>
+            <button type="button" onclick="applyFilters()" class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold rounded-lg transition-colors shadow-lg shadow-brand-500/20 active:scale-95">Apply</button>
           </div>
         </div>
-        <div id="search-results" class="poster-grid"></div>
-      </section>
-
-      <!-- Series / Movies Grid View -->
-      <section id="view-grid" class="view">
-        <div class="view-header">
-          <h2 id="grid-title">Browse</h2>
-          <div id="grid-filters" class="category-pills"></div>
-        </div>
-        <div id="grid-results" class="poster-grid"></div>
-        <div class="grid-load-more">
-          <button id="load-more-btn" class="btn-secondary focusable" onclick="App.loadMoreGrid()" style="display:none;">Load More</button>
-        </div>
-      </section>
-
-      <!-- My List View -->
-      <section id="view-mylist" class="view">
-        <div class="view-header">
-          <h2>My List &amp; Continue Watching</h2>
-        </div>
-        <div id="mylist-results" class="poster-grid"></div>
-      </section>
-
-      <!-- Settings View -->
-      <section id="view-settings" class="view">
-        <div class="view-header">
-          <h2>Settings</h2>
-        </div>
-        <div id="settings-panel" class="settings-panel"></div>
-      </section>
-    </main>
-  </div>
-
-  <!-- Player & Detail Modal -->
-  <div id="player-modal" class="player-modal hidden" role="dialog" aria-modal="true">
-    <div class="player-topbar">
-      <button id="modal-back-btn" class="btn-ghost focusable" onclick="App.closeModal()">← Back</button>
-      <div class="player-title-wrap">
-        <h3 id="modal-title">Title</h3>
-        <span id="modal-meta" class="modal-meta"></span>
       </div>
-      <button id="modal-fullscreen-btn" class="btn-secondary focusable" type="button" onclick="App.toggleFullscreen()">⛶ Fullscreen</button>
-      <button id="modal-external-btn" class="btn-secondary focusable" type="button" onclick="App.openExternalPlayer()">↗ External</button>
-      <button id="modal-watchlist-btn" class="btn-secondary focusable" onclick="App.toggleModalWatchlist()">+ My List</button>
-    </div>
 
-    <div id="player-stage" class="player-stage">
-      <iframe id="player-iframe" src="about:blank" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
-      <video id="player-video" class="hidden" controls autoplay playsinline webkit-playsinline preload="metadata"></video>
-      <button id="stage-exit-fs-btn" class="stage-fs-exit focusable" type="button" onclick="App.toggleFullscreen()">✕ Exit Fullscreen</button>
-      <div id="player-loading" class="player-loading">Loading stream...</div>
+      <!-- Controls & Update Trigger -->
+      <button type="button" onclick="toggleShortcutsModal(true)" aria-label="Controls and Updates" class="flex items-center justify-center p-2 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white active:scale-90 transition-transform relative">
+        <i data-lucide="keyboard" class="w-4 h-4"></i>
+        <span id="update-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-brand-500"></span>
+      </button>
     </div>
+  </nav>
 
-    <div class="player-controls-bar">
-      <div class="control-group">
-        <span class="control-label">Servers:</span>
-        <div id="server-list" class="pill-row"></div>
-      </div>
-      <div id="lang-group" class="control-group" style="display:none;">
-        <span class="control-label">Audio:</span>
-        <div id="lang-list" class="pill-row"></div>
-      </div>
+  <!-- Auto-Update Notification Banner -->
+  <div id="update-banner" class="hidden bg-brand-950/90 border-b border-brand-500/40 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs z-40" role="region" aria-label="App Update Available">
+    <div class="flex items-center gap-2 text-zinc-100 font-semibold">
+      <i data-lucide="sparkles" class="w-4 h-4 text-brand-400"></i>
+      <span id="update-banner-text">New Anime4All update available</span>
     </div>
-
-    <div id="episode-controls" class="episode-controls" style="display:none;">
-      <div class="season-row">
-        <label for="season-select">Season:</label>
-        <select id="season-select" class="focusable select-input"></select>
-      </div>
-      <div id="episode-list" class="episode-list"></div>
-    </div>
-
-    <div class="modal-overview-wrap">
-      <p id="modal-overview" class="modal-overview"></p>
+    <div class="flex items-center gap-2">
+      <a id="update-download-link" href="https://github.com/thakoralpesh3/anime4all" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white font-bold inline-flex items-center min-h-[48px]">Update Now</a>
+      <button type="button" onclick="dismissUpdateBanner()" class="px-4 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-300 font-semibold">Later</button>
     </div>
   </div>
 
-  <script src="site-config.js"></script>
+  <!-- Mobile Screen Drawer Menu -->
+  <div id="mobile-menu" class="fixed inset-0 z-[60] bg-zinc-950/98 backdrop-blur-xl hidden flex-col items-center justify-center fade-in" role="dialog" aria-modal="true" aria-label="Mobile Navigation Drawer">
+    <button type="button" onclick="toggleMobileMenu()" aria-label="Close Menu" class="absolute top-6 right-6 p-3 text-zinc-300 hover:text-white bg-zinc-900 rounded-full border border-zinc-800 active:scale-90 transition-transform flex items-center justify-center">
+      <i data-lucide="x" class="w-5 h-5"></i>
+    </button>
+    <div class="flex flex-col gap-4 text-center items-center">
+      <div class="flex flex-col items-center gap-2 mb-2">
+        <img src="logo.png" alt="Anime4All" class="w-14 h-14 object-contain drop-shadow-[0_0_18px_rgba(168,85,247,0.5)]" />
+        <div class="text-lg font-black tracking-tight text-white">
+          <span>Anime</span><span class="text-brand-500">4All</span>
+          <span class="text-[8px] bg-brand-500/15 text-brand-400 border border-brand-500/30 font-black rounded-md px-1.5 py-0.5 ml-1 uppercase">PREMIUM</span>
+        </div>
+      </div>
+      <button type="button" onclick="navigateTo('')" class="px-6 py-3 text-xl font-bold text-white hover:text-brand-500 transition-colors active:scale-95">Home</button>
+      <button type="button" onclick="navigateTo('category/Movies')" class="px-6 py-3 text-xl font-bold text-white hover:text-brand-500 transition-colors active:scale-95">Movies</button>
+      <button type="button" onclick="navigateTo('category/TV Series')" class="px-6 py-3 text-xl font-bold text-white hover:text-brand-500 transition-colors active:scale-95">TV Series</button>
+      <button type="button" onclick="navigateTo('category/Most Popular')" class="px-6 py-3 text-xl font-bold text-white hover:text-brand-500 transition-colors active:scale-95">Popular</button>
+      <button type="button" onclick="navigateTo('watchlist')" class="px-6 py-3 text-xl font-bold text-brand-400 hover:text-white transition-colors active:scale-95 flex items-center justify-center gap-2"><i data-lucide="bookmark" class="w-5 h-5"></i> Watchlist</button>
+      <button type="button" onclick="navigateTo('journal')" class="px-6 py-3 text-xl font-bold text-emerald-400 hover:text-white transition-colors active:scale-95 flex items-center justify-center gap-2"><i data-lucide="book-open" class="w-5 h-5"></i> Notebook</button>
+      <button type="button" onclick="toggleMobileMenu(); checkForUpdates(true);" class="px-6 py-3 text-sm font-bold text-zinc-300 bg-zinc-900 border border-zinc-800 rounded-xl flex items-center justify-center gap-2"><i data-lucide="refresh-cw" class="w-4 h-4 text-brand-400"></i> Check Updates</button>
+    </div>
+  </div>
+
+  <!-- Main SPA View -->
+  <main id="app-content" class="container mx-auto px-3 sm:px-4 py-5 sm:py-6 flex-grow fade-in min-h-[60vh] relative">
+    <!-- Rendered dynamically -->
+  </main>
+
+  <!-- JioHotstar-Style Bottom Navigation Bar (Smartphones < 768px) -->
+  <nav id="bottom-nav" class="bottom-nav" aria-label="Bottom Navigation">
+    <button type="button" id="bnav-home" onclick="navigateTo('')" aria-label="Home" class="bottom-nav-btn active">
+      <i data-lucide="home" class="w-5 h-5"></i>
+      <span>Home</span>
+    </button>
+    <button type="button" id="bnav-search" onclick="focusSearchBar()" aria-label="Search" class="bottom-nav-btn">
+      <i data-lucide="search" class="w-5 h-5"></i>
+      <span>Search</span>
+    </button>
+    <button type="button" id="bnav-series" onclick="navigateTo('category/TV Series')" aria-label="Series" class="bottom-nav-btn">
+      <i data-lucide="tv" class="w-5 h-5"></i>
+      <span>Series</span>
+    </button>
+    <button type="button" id="bnav-watchlist" onclick="navigateTo('watchlist')" aria-label="Watchlist" class="bottom-nav-btn">
+      <i data-lucide="bookmark" class="w-5 h-5"></i>
+      <span>Watchlist</span>
+    </button>
+    <button type="button" id="bnav-journal" onclick="navigateTo('journal')" aria-label="Notebook" class="bottom-nav-btn">
+      <i data-lucide="book-open" class="w-5 h-5"></i>
+      <span>Notebook</span>
+    </button>
+  </nav>
+
+  <!-- Footer -->
+  <footer class="border-t border-zinc-900 bg-zinc-950/80 py-8 mt-8 hidden md:block">
+    <div class="container mx-auto px-4 text-center">
+      <div class="flex items-center justify-center gap-2 mb-3 opacity-80">
+        <img src="logo.png" alt="Anime4All" class="w-6 h-6 object-contain" />
+        <span class="text-lg font-bold text-zinc-300">Anime<span class="text-brand-500">4All</span> <span class="text-xs text-zinc-500 font-medium">v1.2.0 Mobile</span></span>
+      </div>
+      <p class="text-zinc-500 text-xs max-w-xl mx-auto leading-relaxed">
+        &copy; <span id="year">2026</span> Anime4All. Real-time catalog powered by AniList. Watchlist and Notebook data remain local on your device.
+      </p>
+    </div>
+  </footer>
+
+  <script src="icons.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

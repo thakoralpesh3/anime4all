@@ -1,0 +1,212 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const root = path.resolve(import.meta.dirname, '..');
+
+function createStorage() {
+  const map = new Map();
+  return {
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => map.set(k, String(v)),
+    removeItem: (k) => map.delete(k),
+    clear: () => map.clear(),
+  };
+}
+
+function makeMockElement(id = '') {
+  const classes = new Set();
+  return {
+    id,
+    innerHTML: '',
+    innerText: '',
+    textContent: '',
+    value: '',
+    src: '',
+    href: '',
+    style: {},
+    children: [],
+    classList: {
+      add: (...c) => c.forEach((x) => classes.add(x)),
+      remove: (...c) => c.forEach((x) => classes.delete(x)),
+      toggle: (c, force) => {
+        if (force === undefined) {
+          if (classes.has(c)) classes.delete(c);
+          else classes.add(c);
+        } else if (force) {
+          classes.add(c);
+        } else {
+          classes.delete(c);
+        }
+      },
+      contains: (c) => classes.has(c),
+    },
+    addEventListener: () => {},
+    appendChild: () => {},
+    remove: () => {},
+    focus: () => {},
+    blur: () => {},
+    click: () => {},
+    select: () => {},
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    contains: () => false,
+    setAttribute: function (k, v) { this[k] = v; },
+    getAttribute: function (k) { return this[k] || null; },
+    scrollIntoView: () => {},
+  };
+}
+
+function setupEnv(fetchImpl) {
+  const elements = new Map();
+  const getEl = (id) => {
+    if (!elements.has(id)) elements.set(id, makeMockElement(id));
+    return elements.get(id);
+  };
+  const storage = createStorage();
+  const doc = {
+    body: makeMockElement('body'),
+    documentElement: makeMockElement('html'),
+    fullscreenElement: null,
+    exitFullscreen: async () => {},
+    getElementById: getEl,
+    createElement: () => makeMockElement('tmp'),
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener: () => {},
+    execCommand: () => true,
+  };
+  const win = {
+    location: { hash: '', origin: 'https://localhost', reload: () => {} },
+    history: { back: () => {} },
+    scrollTo: () => {},
+    addEventListener: () => {},
+    lucide: { createIcons: () => {} },
+  };
+  globalThis.window = win;
+  globalThis.document = doc;
+  globalThis.localStorage = storage;
+  globalThis.fetch = fetchImpl || (async () => ({ ok: true, status: 200, json: async () => ({ data: {} }) }));
+  Object.defineProperty(globalThis, 'navigator', {
+    value: { userAgent: 'Mozilla/5.0 (Linux; Android 13; Pixel 6) Mobile' },
+    configurable: true,
+  });
+
+  delete require.cache[path.join(root, 'www/app.js')];
+  const app = require(path.join(root, 'www/app.js'));
+  return { app, win, doc, storage, getEl };
+}
+
+test('goBack pops appHistoryStack cleanly across nested routes', () => {
+  const { app, win } = setupEnv();
+  // Disable location.hash mutation interference by testing in-memory stack directly
+  app.state.view = 'home';
+  win.navigateTo('category/Trending');
+  win.navigateTo('anime/21');
+  assert.equal(app.appHistoryStack.length, 3);
+  win.location.hash = '';
+  win.goBack();
+  assert.equal(app.appHistoryStack.at(-1), 'category/Trending');
+  win.location.hash = '';
+  win.goBack();
+  assert.equal(app.appHistoryStack.at(-1), '');
+});
+
+test('compareVersions and checkForUpdates reads platforms.smartphone first', async () => {
+  const manifest = {
+    version: '1.1.0',
+    versionCode: 2,
+    platforms: {
+      smartphone: {
+        version: '1.3.0',
+        versionCode: 4,
+        download: 'https://github.com/thakoralpesh3/anime4all/raw/main/Anime4All-smartphone.apk',
+      },
+    },
+  };
+  const { app, getEl } = setupEnv(async () => ({
+    ok: true,
+    status: 200,
+    json: async () => manifest,
+  }));
+  assert.equal(app.compareVersions('1.2.0', '1.1.0'), 1);
+  assert.equal(app.compareVersions('1.2.0', '1.2.0'), 0);
+  await app.checkForUpdates(true);
+  const banner = getEl('update-banner');
+  assert.equal(banner.classList.contains('hidden'), false);
+  assert.match(getEl('update-banner-text').textContent, /1\.3\.0/);
+  assert.equal(getEl('update-download-link').href, manifest.platforms.smartphone.download);
+});
+
+test('history, watchlist, notebook, and JSON backup import validation', () => {
+  const { app, storage, getEl } = setupEnv();
+  app.state.currentAnime = {
+    id: 101,
+    title: { english: 'Test Anime', romaji: 'Test Anime' },
+    coverImage: { medium: 'https://example.com/a.jpg', large: 'https://example.com/a.jpg' },
+    format: 'TV',
+    averageScore: 88,
+    episodes: 12,
+  };
+  app.saveHistory(101, 3);
+  assert.deepEqual(app.state.history[101], [3]);
+  assert.equal(app.state.historyOrder[0], 101);
+
+  globalThis.window.toggleWatchlistWithStatus(101, 'watching');
+  assert.equal(app.state.watchlist[101].status, 'watching');
+
+  getEl('episode-note-input').value = 'Great episode';
+  globalThis.window.saveEpisodeNote(101, 3);
+  assert.equal(app.state.notes[101][3].note, 'Great episode');
+
+  // Invalid JSON must not overwrite valid state
+  const ok = app.importDataFromString('{bad json');
+  assert.equal(ok, false);
+  assert.equal(app.state.watchlist[101].status, 'watching');
+  assert.ok(storage.getItem('anime4all_notes'));
+});
+
+test('fetchAPI handles 429 retry, caching, and offline null return', async () => {
+  let calls = 0;
+  const { app } = setupEnv(async () => {
+    calls += 1;
+    if (calls === 1) {
+      return {
+        ok: false,
+        status: 429,
+        headers: { get: () => '0' },
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ data: { ok: true } }),
+    };
+  });
+  const res1 = await app.fetchAPI('query { Viewer { id } }', {}, 3);
+  assert.deepEqual(res1, { ok: true });
+  assert.equal(calls, 2);
+
+  // Cached hit should not call fetch again
+  const res2 = await app.fetchAPI('query { Viewer { id } }', {}, 3);
+  assert.deepEqual(res2, { ok: true });
+  assert.equal(calls, 2);
+
+  // Offline error returns null gracefully
+  globalThis.fetch = async () => { throw new Error('offline'); };
+  const res3 = await app.fetchAPI('query { offline }', {}, 1);
+  assert.equal(res3, null);
+});
+
+test('index.html exposes accessible mobile navigation without APK download clutter', () => {
+  const html = fs.readFileSync(path.join(root, 'www/index.html'), 'utf8');
+  assert.ok(!html.includes('Anime4All-v1.0.0-smartphone.apk'), 'APK must not embed external APK download links');
+  assert.ok(!html.includes('OPENWORLD4All'), 'APK must not embed external cross-site banners');
+  assert.ok(html.includes('id="bottom-nav"'), 'Must include responsive smartphone bottom-nav');
+  assert.ok(html.includes('id="update-banner"'), 'Must include auto-update banner');
+  assert.ok(html.includes('id="app-preloader"'), 'Must include startup preloader');
+  assert.ok(html.includes('aria-label="Home"'), 'Bottom nav buttons must expose aria-label');
+});
