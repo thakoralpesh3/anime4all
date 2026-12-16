@@ -11,8 +11,8 @@
   },
   "platforms": {
     "smartphone": {
-      "version": "1.2.0",
-      "versionCode": 3,
+      "version": "1.2.1",
+      "versionCode": 4,
       "download": "https://github.com/thakoralpesh3/anime4all/raw/main/Anime4All-smartphone.apk"
     }
   }
