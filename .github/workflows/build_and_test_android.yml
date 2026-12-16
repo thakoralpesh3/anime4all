@@ -179,10 +179,7 @@ jobs:
             adb shell input tap 620 1665
             sleep 3
             adb shell uiautomator dump /data/local/tmp/fs.xml >/dev/null 2>&1 || true
-            if adb shell grep -q "Got it" /data/local/tmp/fs.xml 2>/dev/null; then
-              adb shell input tap 1542 527
-              sleep 1
-            fi
+            adb shell "grep -q 'Got it' /data/local/tmp/fs.xml 2>/dev/null" && adb shell input tap 1542 527 && sleep 1 || true
             python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/phone" 05 | tee test-reports/phone/screen_05.txt
             adb shell input keyevent KEYCODE_BACK
             sleep 2
