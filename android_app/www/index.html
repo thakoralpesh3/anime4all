@@ -76,7 +76,7 @@
       <div class="space-y-3 text-sm">
         <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
           <span class="text-zinc-400">App Version</span>
-          <span id="modal-app-version" class="font-mono text-xs text-brand-400 font-bold">v1.2.0</span>
+          <span id="modal-app-version" class="font-mono text-xs text-brand-400 font-bold">v1.2.1</span>
         </div>
         <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
           <span class="text-zinc-400">Update Status</span>
@@ -103,9 +103,14 @@
           <kbd class="px-2 py-1 bg-zinc-900 border border-zinc-800 rounded text-[11px] font-mono text-zinc-300">Esc / Back</kbd>
         </div>
       </div>
-      <button type="button" onclick="checkForUpdates(true)" class="w-full py-3 bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2">
-        <i data-lucide="refresh-cw" class="w-4 h-4"></i> Check for Updates Now
-      </button>
+      <div class="flex flex-col gap-2">
+        <button type="button" onclick="checkForUpdates(true)" class="w-full py-3 bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i> Check for Updates Now
+        </button>
+        <button type="button" id="modal-update-download" onclick="downloadAppUpdate()" class="hidden w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i> Download APK Update
+        </button>
+      </div>
     </div>
   </div>
 
@@ -216,7 +221,7 @@
       <span id="update-banner-text">New Anime4All update available</span>
     </div>
     <div class="flex items-center gap-2">
-      <a id="update-download-link" href="https://github.com/thakoralpesh3/anime4all" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white font-bold inline-flex items-center min-h-[48px]">Update Now</a>
+      <a id="update-download-link" href="https://github.com/thakoralpesh3/anime4all/raw/main/Anime4All-smartphone.apk" onclick="return downloadAppUpdate(event)" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white font-bold inline-flex items-center min-h-[48px]">Update Now</a>
       <button type="button" onclick="dismissUpdateBanner()" class="px-4 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-300 font-semibold">Later</button>
     </div>
   </div>

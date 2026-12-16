@@ -1,12 +1,16 @@
 package com.anime4all.app;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -36,6 +40,19 @@ public class MainActivity extends BridgeActivity {
             wv.setFocusableInTouchMode(true);
             wv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
             WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0);
+            wv.addJavascriptInterface(new Object() {
+                @JavascriptInterface
+                public void openUpdateUrl(String url) {
+                    if (url != null && (url.startsWith("https://github.com/thakoralpesh3/anime4all") || url.startsWith("https://raw.githubusercontent.com/thakoralpesh3/anime4all"))) {
+                        runOnUiThread(() -> openExternalUri(url));
+                    }
+                }
+            }, "AndroidUpdater");
+            wv.setDownloadListener((url, userAgent, contentDisposition, mimetype, contentLength) -> {
+                if (url != null && (url.startsWith("https://") || url.startsWith("http://"))) {
+                    openExternalUri(url);
+                }
+            });
             wv.requestFocus();
 
             customWebChromeClient = new BridgeWebChromeClient(getBridge()) {
@@ -96,6 +113,15 @@ public class MainActivity extends BridgeActivity {
                 }
             };
             wv.setWebChromeClient(customWebChromeClient);
+        }
+    }
+
+    private void openExternalUri(String url) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (ActivityNotFoundException ignored) {
         }
     }
 

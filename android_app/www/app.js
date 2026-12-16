@@ -1,6 +1,6 @@
 (function (global) {
-  const APP_VERSION = '1.2.0';
-  const APP_VERSION_CODE = 3;
+  const APP_VERSION = '1.2.1';
+  const APP_VERSION_CODE = 4;
   const GITHUB_REPO = 'thakoralpesh3/anime4all';
   const ANILIST_API_URL = 'https://graphql.anilist.co';
 
@@ -59,6 +59,7 @@
     search: { page: 1, hasNextPage: false, variables: {}, isEpisodes: false },
     watchlistFilter: 'all',
     updateStatus: `Running v${APP_VERSION}`,
+    updateUrl: `https://github.com/${GITHUB_REPO}/raw/main/Anime4All-smartphone.apk`,
   };
 
   if ((!state.historyOrder || state.historyOrder.length === 0) && Object.keys(state.history).length > 0) {
@@ -105,52 +106,105 @@
     return 0;
   }
 
+  async function fetchManifestUpdate() {
+    const res = await fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/version.json?t=${Date.now()}`, {
+      cache: 'no-store',
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const plat = (data.platforms && data.platforms.smartphone) || {};
+    const version = plat.version || data.version || '';
+    const versionCode = Number(plat.versionCode || data.versionCode || 0);
+    const download =
+      plat.download ||
+      (data.downloads && data.downloads.smartphone) ||
+      data.releaseUrl ||
+      `https://github.com/${GITHUB_REPO}/raw/main/Anime4All-smartphone.apk`;
+    if (!version) throw new Error('Missing version');
+    return { version, versionCode, download };
+  }
+
+  async function fetchGithubReleaseUpdate() {
+    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`, {
+      cache: 'no-store',
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rel = await res.json();
+    const version = String(rel.tag_name || rel.name || '').replace(/^v/i, '').trim();
+    const assets = Array.isArray(rel.assets) ? rel.assets : [];
+    const apk =
+      assets.find((a) => /smartphone.*\.apk$/i.test(a.name || '')) ||
+      assets.find((a) => /\.apk$/i.test(a.name || '') && !/tv/i.test(a.name || ''));
+    const download = (apk && apk.browser_download_url) || rel.html_url || `https://github.com/${GITHUB_REPO}/releases/latest`;
+    if (!version) throw new Error('Missing release version');
+    return { version, versionCode: 0, download };
+  }
+
   async function checkForUpdates(manual = false) {
     const modalStatus = document.getElementById('modal-update-status');
-    if (manual && modalStatus) modalStatus.textContent = 'Checking...';
+    const modalDlBtn = document.getElementById('modal-update-download');
+    if (manual && modalStatus) modalStatus.textContent = 'Checking GitHub...';
     try {
-      const res = await fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/version.json?t=${Date.now()}`, {
-        cache: 'no-store',
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const plat = (data.platforms && data.platforms.smartphone) || {};
-      const latestVer = plat.version || data.version || '';
-      const latestCode = Number(plat.versionCode || data.versionCode || 0);
-      const dlUrl =
-        plat.download ||
-        (data.downloads && data.downloads.smartphone) ||
-        data.releaseUrl ||
-        `https://github.com/${GITHUB_REPO}`;
+      let info = null;
+      let isNewer = false;
+      try {
+        info = await fetchManifestUpdate();
+        isNewer = compareVersions(info.version, APP_VERSION) > 0 || info.versionCode > APP_VERSION_CODE;
+      } catch (manifestErr) {
+        info = await fetchGithubReleaseUpdate();
+        isNewer = compareVersions(info.version, APP_VERSION) > 0;
+      }
+      if (!isNewer && manual) {
+        try {
+          const rel = await fetchGithubReleaseUpdate();
+          if (compareVersions(rel.version, APP_VERSION) > 0) {
+            info = rel;
+            isNewer = true;
+          }
+        } catch (relErr) {}
+      }
 
-      if (!latestVer) throw new Error('Missing version');
-      const isNewer = compareVersions(latestVer, APP_VERSION) > 0 || latestCode > APP_VERSION_CODE;
-      if (isNewer) {
-        state.updateStatus = `Update available: v${latestVer} (current v${APP_VERSION})`;
+      if (isNewer && info) {
+        state.updateUrl = info.download;
+        state.updateStatus = `Update available: v${info.version} (current v${APP_VERSION})`;
         const banner = document.getElementById('update-banner');
         const txt = document.getElementById('update-banner-text');
         const link = document.getElementById('update-download-link');
         const dot = document.getElementById('update-dot');
-        if (txt) txt.textContent = `Anime4All v${latestVer} is available (installed v${APP_VERSION})`;
-        if (link) link.href = dlUrl;
+        if (txt) txt.textContent = `Anime4All v${info.version} is available (installed v${APP_VERSION})`;
+        if (link) link.href = info.download;
         if (banner) banner.classList.remove('hidden');
         if (dot) dot.classList.remove('hidden');
-        if (manual) showToast(`Update available: v${latestVer}`, 'info');
+        if (modalDlBtn) modalDlBtn.classList.remove('hidden');
+        if (manual) showToast(`Update available: v${info.version}`, 'info');
       } else {
         state.updateStatus = `Up to date (v${APP_VERSION})`;
+        if (modalDlBtn) modalDlBtn.classList.add('hidden');
         if (manual) showToast(`You are on the latest version (v${APP_VERSION})`, 'success');
       }
     } catch (err) {
-      state.updateStatus = `Up to date (v${APP_VERSION})`;
-      if (manual) showToast('Could not check updates right now.', 'info');
+      state.updateStatus = 'Unable to check GitHub';
+      if (manual) showToast('Could not check GitHub updates right now.', 'info');
     }
     if (modalStatus) modalStatus.textContent = state.updateStatus;
+  }
+
+  function downloadAppUpdate(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const url = state.updateUrl || `https://github.com/${GITHUB_REPO}/raw/main/Anime4All-smartphone.apk`;
+    if (global.AndroidUpdater && typeof global.AndroidUpdater.openUpdateUrl === 'function') {
+      global.AndroidUpdater.openUpdateUrl(url);
+      return false;
+    }
+    if (typeof global.open === 'function') global.open(url, '_blank', 'noopener,noreferrer');
+    return false;
   }
 
   global.dismissUpdateBanner = () => {
     document.getElementById('update-banner')?.classList.add('hidden');
   };
   global.checkForUpdates = checkForUpdates;
+  global.downloadAppUpdate = downloadAppUpdate;
 
   function showConfirmModal(title, text, onConfirm) {
     const prevModal = document.getElementById('custom-confirm-modal');
