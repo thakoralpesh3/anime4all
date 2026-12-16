@@ -82,12 +82,13 @@ jobs:
             --ks-key-alias "$ANDROID_KEY_ALIAS" \
             --ks-pass "env:ANDROID_KEYSTORE_PASSWORD" \
             --key-pass "env:ANDROID_KEY_PASSWORD" \
+            --min-sdk-version 21 \
             --v1-signing-enabled true \
             --v2-signing-enabled true \
             --v3-signing-enabled true \
             --out "$APK" \
             "$ALIGNED"
-          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" | tee /tmp/apksig.txt
+          "$BUILD_TOOLS/apksigner" verify --verbose --min-sdk-version 21 --print-certs "$APK" | tee /tmp/apksig.txt
           grep -q "Verified using v1 scheme (JAR signing): true" /tmp/apksig.txt
           grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" /tmp/apksig.txt
           grep -q "Verified using v3 scheme (APK Signature Scheme v3): true" /tmp/apksig.txt
