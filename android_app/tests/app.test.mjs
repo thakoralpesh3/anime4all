@@ -210,3 +210,18 @@ test('index.html exposes accessible mobile navigation without APK download clutt
   assert.ok(html.includes('id="app-preloader"'), 'Must include startup preloader');
   assert.ok(html.includes('aria-label="Home"'), 'Bottom nav buttons must expose aria-label');
 });
+
+test('togglePlayerFullscreen and __syncFullscreenUi keep state and DOM synchronized', async () => {
+  const { app, win, getEl } = setupEnv();
+  const container = getEl('video-player-container');
+  const fsBtn = getEl('player-fs-btn');
+  await win.togglePlayerFullscreen();
+  assert.equal(app.state.player.fullscreen, true);
+  assert.equal(container.classList.contains('is-fullscreen'), true);
+  assert.equal(fsBtn.getAttribute('aria-label'), 'Exit Fullscreen');
+
+  win.__syncFullscreenUi(false);
+  assert.equal(app.state.player.fullscreen, false);
+  assert.equal(container.classList.contains('is-fullscreen'), false);
+  assert.equal(fsBtn.getAttribute('aria-label'), 'Enter Fullscreen');
+});

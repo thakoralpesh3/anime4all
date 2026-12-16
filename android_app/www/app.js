@@ -286,30 +286,41 @@
   }
   global.toggleFocusMode = toggleFocusMode;
 
-  global.togglePlayerFullscreen = async (forceExit = false) => {
+  function syncFullscreenUi(active) {
+    state.player.fullscreen = !!active;
     const container = document.getElementById('video-player-container');
+    if (container) container.classList.toggle('is-fullscreen', state.player.fullscreen);
     const fsBtn = document.getElementById('player-fs-btn');
-    if (!container) return;
-    const currentlyFs = !!document.fullscreenElement || state.player.fullscreen;
-    if (forceExit || currentlyFs) {
-      state.player.fullscreen = false;
-      container.classList.remove('is-fullscreen');
-      if (document.fullscreenElement && document.exitFullscreen) {
-        try { await document.exitFullscreen(); } catch (e) {}
-      }
-    } else {
-      state.player.fullscreen = true;
-      container.classList.add('is-fullscreen');
-      if (container.requestFullscreen) {
-        try { await container.requestFullscreen(); } catch (e) {}
-      }
-    }
     if (fsBtn) {
       fsBtn.setAttribute('aria-label', state.player.fullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen');
       fsBtn.innerHTML = state.player.fullscreen
         ? '<i data-lucide="minimize" class="w-4 h-4"></i>'
         : '<i data-lucide="maximize" class="w-4 h-4"></i>';
       if (global.lucide) global.lucide.createIcons(fsBtn);
+    }
+  }
+  global.__syncFullscreenUi = syncFullscreenUi;
+
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('fullscreenchange', () => {
+      syncFullscreenUi(!!document.fullscreenElement);
+    });
+  }
+
+  global.togglePlayerFullscreen = async (forceExit = false) => {
+    const container = document.getElementById('video-player-container');
+    if (!container) return;
+    const currentlyFs = !!document.fullscreenElement || state.player.fullscreen;
+    if (forceExit || currentlyFs) {
+      syncFullscreenUi(false);
+      if (document.fullscreenElement && document.exitFullscreen) {
+        try { await document.exitFullscreen(); } catch (e) {}
+      }
+    } else {
+      syncFullscreenUi(true);
+      if (container.requestFullscreen) {
+        try { await container.requestFullscreen(); } catch (e) {}
+      }
     }
   };
 
@@ -766,7 +777,7 @@
                 <button type="button" onclick="setLang('dub')" class="px-3 py-2 text-[11px] font-black uppercase rounded-md ${state.player.lang === 'dub' ? 'bg-brand-600 text-white' : 'text-zinc-300'}">Dub</button>
               </div>
               <button type="button" id="player-fs-btn" onclick="togglePlayerFullscreen()" aria-label="Enter Fullscreen" class="p-2 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-200 hover:text-white flex items-center justify-center"><i data-lucide="maximize" class="w-4 h-4"></i></button>
-              <button type="button" onclick="toggleTheaterMode()" aria-label="Theater Mode" class="hidden sm:flex p-2 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-300 hover:text-white items-center justify-center"><i data-lucide="monitor" class="w-4 h-4"></i></button>
+              <button type="button" onclick="toggleTheaterMode()" aria-label="Theater Mode" class="player-theater-btn hidden sm:flex p-2 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-300 hover:text-white items-center justify-center"><i data-lucide="monitor" class="w-4 h-4"></i></button>
               <button type="button" onclick="toggleFocusMode()" aria-label="Lights Out Focus Mode" class="p-2 rounded-lg ${state.player.focus ? 'bg-brand-600 text-white' : 'bg-zinc-900 text-zinc-300'} border border-zinc-700 flex items-center justify-center"><i data-lucide="eye-off" class="w-4 h-4"></i></button>
             </div>
           </div>

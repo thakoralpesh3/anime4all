@@ -19,6 +19,7 @@ public class MainActivity extends BridgeActivity {
     private WebChromeClient.CustomViewCallback customViewCallback;
     private FrameLayout fullscreenContainer;
     private int originalSystemUiVisibility;
+    private BridgeWebChromeClient customWebChromeClient;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,7 +38,7 @@ public class MainActivity extends BridgeActivity {
             WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0);
             wv.requestFocus();
 
-            wv.setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
+            customWebChromeClient = new BridgeWebChromeClient(getBridge()) {
                 @Override
                 public void onShowCustomView(View view, CustomViewCallback callback) {
                     if (customView != null) {
@@ -88,9 +89,13 @@ public class MainActivity extends BridgeActivity {
                     }
                     customView = null;
                     WebView webView = getBridge().getWebView();
-                    if (webView != null) webView.requestFocus();
+                    if (webView != null) {
+                        webView.requestFocus();
+                        webView.evaluateJavascript("if (window.__syncFullscreenUi) window.__syncFullscreenUi(false);", null);
+                    }
                 }
-            });
+            };
+            wv.setWebChromeClient(customWebChromeClient);
         }
     }
 
@@ -106,22 +111,24 @@ public class MainActivity extends BridgeActivity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         int code = event.getKeyCode();
-        if (code == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_UP) {
-            if (customView != null) {
-                WebView wv = getBridge().getWebView();
-                if (wv != null && wv.getWebChromeClient() != null) {
-                    wv.getWebChromeClient().onHideCustomView();
-                }
-                return true;
-            }
+        if (code == KeyEvent.KEYCODE_BACK) {
             WebView wv = getBridge().getWebView();
-            if (wv != null) {
-                wv.evaluateJavascript("(function(){ return window.__capHandleBack ? window.__capHandleBack() : 'EXIT'; })();", val -> {
-                    if (val == null || val.contains("EXIT")) {
-                        runOnUiThread(() -> finish());
-                    }
-                });
-                return true;
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                return customView != null || wv != null;
+            }
+            if (event.getAction() == KeyEvent.ACTION_UP) {
+                if (customView != null && customWebChromeClient != null) {
+                    customWebChromeClient.onHideCustomView();
+                    return true;
+                }
+                if (wv != null) {
+                    wv.evaluateJavascript("(function(){ return window.__capHandleBack ? window.__capHandleBack() : 'EXIT'; })();", val -> {
+                        if (val == null || val.contains("EXIT")) {
+                            runOnUiThread(() -> finish());
+                        }
+                    });
+                    return true;
+                }
             }
         }
         if (event.getAction() == KeyEvent.ACTION_DOWN && (

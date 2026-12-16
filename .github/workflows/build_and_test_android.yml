@@ -175,12 +175,17 @@ jobs:
             adb shell input tap 305 1073
             sleep 6
             python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/phone" 02 | tee test-reports/phone/screen_02.txt
-            # Tap Enter Fullscreen (620, 1665) and verify fullscreen/landscape mode, then Back to exit fullscreen
+            # Tap Enter Fullscreen (620, 1665), dismiss first-run Android immersive cling if shown, capture 05, then Back out
             adb shell input tap 620 1665
-            sleep 2
+            sleep 3
+            adb shell uiautomator dump /data/local/tmp/fs.xml >/dev/null 2>&1 || true
+            if adb shell grep -q "Got it" /data/local/tmp/fs.xml 2>/dev/null; then
+              adb shell input tap 1542 527
+              sleep 1
+            fi
             python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/phone" 05 | tee test-reports/phone/screen_05.txt
             adb shell input keyevent KEYCODE_BACK
-            sleep 1
+            sleep 2
             # Tap Back to return to Home, then Watchlist & Notebook bottom tabs
             adb shell input keyevent KEYCODE_BACK
             sleep 2
