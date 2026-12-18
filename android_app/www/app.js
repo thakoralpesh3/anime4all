@@ -1,6 +1,7 @@
 (function (global) {
-  const APP_VERSION = '1.2.1';
-  const APP_VERSION_CODE = 4;
+  const APP_VERSION = '1.2.2';
+  const APP_VERSION_CODE = 5;
+  const AGE_GATE_KEY = 'anime4all_age_verified';
   const GITHUB_REPO = 'thakoralpesh3/anime4all';
   const ANILIST_API_URL = 'https://graphql.anilist.co';
 
@@ -1037,6 +1038,11 @@
 
   global.exportData = async () => {
     const jsonText = buildBackupPayload();
+    if (global.AndroidUpdater && typeof global.AndroidUpdater.shareBackup === 'function') {
+      global.AndroidUpdater.shareBackup(jsonText);
+      showToast('Backup ready to save or share!', 'success');
+      return;
+    }
     try {
       if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
         const blob = new Blob([jsonText], { type: 'application/json' });
@@ -1375,7 +1381,48 @@
     else if (e.key === 'ArrowUp') { e.preventDefault(); moveSpatialFocus('up'); }
   });
 
+  function isAgeVerified() {
+    return safeStorage.getItem(AGE_GATE_KEY) === 'true';
+  }
+
+  let pendingInitialPath = '';
+  let appStarted = false;
+
+  function launchAppContent() {
+    if (appStarted) return;
+    appStarted = true;
+    handleRoute(pendingInitialPath);
+    setTimeout(() => checkForUpdates(false), 2000);
+  }
+
+  global.onAgeGateToggle = (checked) => {
+    const btn = document.getElementById('age-gate-continue');
+    if (!btn) return;
+    btn.disabled = !checked;
+    btn.classList.toggle('opacity-40', !checked);
+    btn.classList.toggle('cursor-not-allowed', !checked);
+  };
+
+  global.confirmAgeGate = () => {
+    const cb = document.getElementById('age-gate-checkbox');
+    if (!cb || !cb.checked) return;
+    safeStorage.setItem(AGE_GATE_KEY, 'true');
+    const gate = document.getElementById('age-gate');
+    if (gate) gate.classList.add('hidden');
+    launchAppContent();
+  };
+
+  global.exitAppFromAgeGate = () => {
+    if (global.AndroidUpdater && typeof global.AndroidUpdater.exitApp === 'function') {
+      global.AndroidUpdater.exitApp();
+      return;
+    }
+    showToast('You must be 18+ to use this app.', 'error');
+  };
+
   global.__capHandleBack = () => {
+    const ageGate = document.getElementById('age-gate');
+    if (ageGate && !ageGate.classList.contains('hidden')) return 'EXIT';
     const trailer = document.getElementById('trailer-modal');
     if (trailer && !trailer.classList.contains('hidden')) { global.closeTrailerModal(); return 'HANDLED'; }
     const shortcuts = document.getElementById('shortcuts-modal');
@@ -1431,13 +1478,19 @@
 
   if (typeof module === 'undefined') {
     if (global.lucide) global.lucide.createIcons();
-    let initialPath = '';
     try {
-      if (global.location && global.location.hash) initialPath = global.location.hash.slice(1);
+      if (global.location && global.location.hash) pendingInitialPath = global.location.hash.slice(1);
     } catch (e) {}
-    if (initialPath) appHistoryStack.push(initialPath);
-    handleRoute(initialPath);
-    setTimeout(() => checkForUpdates(false), 2000);
+    if (pendingInitialPath) appHistoryStack.push(pendingInitialPath);
+    if (isAgeVerified()) {
+      launchAppContent();
+    } else {
+      hideInitialLoader();
+      const gate = document.getElementById('age-gate');
+      if (gate) gate.classList.remove('hidden');
+      const cb = document.getElementById('age-gate-checkbox');
+      if (cb && cb.focus) setTimeout(() => cb.focus(), 100);
+    }
   }
 
   if (typeof module !== 'undefined' && module.exports) {
@@ -1451,6 +1504,7 @@
       checkForUpdates,
       importDataFromString,
       handleRoute,
+      isAgeVerified,
     };
   }
 })(typeof window !== 'undefined' ? window : globalThis);

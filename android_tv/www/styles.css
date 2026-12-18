@@ -26,6 +26,68 @@ html, body {
   min-height: 100vh;
 }
 
+/* 18+ Age Verification Gate */
+.age-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: radial-gradient(circle at center, #181c2a 0%, #0f1014 75%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.age-gate.hidden { display: none; }
+.age-gate-card {
+  width: 100%;
+  max-width: 560px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px 32px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+}
+.age-gate-logo { width: 64px; height: 64px; object-fit: contain; border-radius: 14px; }
+.age-gate-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(220, 38, 38, 0.18);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  color: #f87171;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.age-gate-title { font-size: 1.5rem; font-weight: 800; color: #fff; }
+.age-gate-desc { font-size: 0.92rem; color: var(--text-muted); line-height: 1.5; }
+.age-gate-check {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.age-gate-check input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent); flex-shrink: 0; }
+.age-gate-actions { width: 100%; display: flex; gap: 12px; justify-content: center; margin-top: 4px; }
+.age-gate-actions button { flex: 1; min-height: 48px; }
+.age-gate-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
+.age-gate .focusable:focus { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+
 /* Splash Screen */
 .splash {
   position: fixed;

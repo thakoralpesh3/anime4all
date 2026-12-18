@@ -1,11 +1,16 @@
 package com.anime4all.tv;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -18,6 +23,7 @@ public class MainActivity extends BridgeActivity {
     private WebChromeClient.CustomViewCallback customViewCallback;
     private FrameLayout fullscreenContainer;
     private int originalSystemUiVisibility;
+    private BridgeWebChromeClient customWebChromeClient;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,14 +33,34 @@ public class MainActivity extends BridgeActivity {
             WebSettings ws = wv.getSettings();
             ws.setMediaPlaybackRequiresUserGesture(false);
             ws.setDomStorageEnabled(true);
+            ws.setDatabaseEnabled(true);
             ws.setJavaScriptEnabled(true);
             ws.setSupportMultipleWindows(false);
             ws.setJavaScriptCanOpenWindowsAutomatically(false);
             wv.setFocusable(true);
             wv.setFocusableInTouchMode(true);
+            WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0);
+            wv.addJavascriptInterface(new Object() {
+                @JavascriptInterface
+                public void openUpdateUrl(String url) {
+                    if (url != null && (url.startsWith("https://github.com/thakoralpesh3/anime4all") || url.startsWith("https://raw.githubusercontent.com/thakoralpesh3/anime4all"))) {
+                        runOnUiThread(() -> openExternalUri(url));
+                    }
+                }
+
+                @JavascriptInterface
+                public void exitApp() {
+                    runOnUiThread(() -> finishAffinity());
+                }
+            }, "AndroidUpdater");
+            wv.setDownloadListener((url, userAgent, contentDisposition, mimetype, contentLength) -> {
+                if (url != null && (url.startsWith("https://") || url.startsWith("http://"))) {
+                    openExternalUri(url);
+                }
+            });
             wv.requestFocus();
 
-            wv.setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
+            customWebChromeClient = new BridgeWebChromeClient(getBridge()) {
                 @Override
                 public void onShowCustomView(View view, CustomViewCallback callback) {
                     if (customView != null) {
@@ -87,7 +113,17 @@ public class MainActivity extends BridgeActivity {
                     WebView webView = getBridge().getWebView();
                     if (webView != null) webView.requestFocus();
                 }
-            });
+            };
+            wv.setWebChromeClient(customWebChromeClient);
+        }
+    }
+
+    private void openExternalUri(String url) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (ActivityNotFoundException ignored) {
         }
     }
 
@@ -103,22 +139,24 @@ public class MainActivity extends BridgeActivity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         int code = event.getKeyCode();
-        if (code == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_UP) {
-            if (customView != null) {
-                WebView wv = getBridge().getWebView();
-                if (wv != null && wv.getWebChromeClient() != null) {
-                    wv.getWebChromeClient().onHideCustomView();
-                }
-                return true;
-            }
+        if (code == KeyEvent.KEYCODE_BACK) {
             WebView wv = getBridge().getWebView();
-            if (wv != null) {
-                wv.evaluateJavascript("(function(){ return window.__capHandleBack ? window.__capHandleBack() : 'EXIT'; })();", val -> {
-                    if (val == null || val.contains("EXIT")) {
-                        runOnUiThread(() -> finish());
-                    }
-                });
-                return true;
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                return customView != null || wv != null;
+            }
+            if (event.getAction() == KeyEvent.ACTION_UP) {
+                if (customView != null && customWebChromeClient != null) {
+                    customWebChromeClient.onHideCustomView();
+                    return true;
+                }
+                if (wv != null) {
+                    wv.evaluateJavascript("(function(){ return window.__capHandleBack ? window.__capHandleBack() : 'EXIT'; })();", val -> {
+                        if (val == null || val.contains("EXIT")) {
+                            runOnUiThread(() -> finish());
+                        }
+                    });
+                    return true;
+                }
             }
         }
         if (event.getAction() == KeyEvent.ACTION_DOWN && (

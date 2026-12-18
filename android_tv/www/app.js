@@ -2,8 +2,9 @@
   const cfg = window.SITE_CONFIG;
   if (!cfg) return;
 
-  const APP_VERSION = '1.1.0';
-  const APP_VERSION_CODE = 2;
+  const APP_VERSION = '1.2.0';
+  const APP_VERSION_CODE = 3;
+  const AGE_GATE_KEY = 'anime4all_age_verified';
   const STORAGE_LIST_KEY = cfg.id + '_watchlist_v1';
   const STORAGE_SERVER_KEY = cfg.id + '_server_v1';
   const STORAGE_LANG_KEY = cfg.id + '_lang_v1';
@@ -59,9 +60,10 @@
         const res = await fetch(rawUrl, { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
-          latestVer = data.version || '';
+          const pInfo = (data.platforms && data.platforms[plat]) || {};
+          latestVer = pInfo.version || data.version || '';
           const dl = data.downloads || {};
-          downloadUrl = dl[plat] || data.releaseUrl || `https://github.com/${cfg.githubRepo}`;
+          downloadUrl = pInfo.download || dl[plat] || data.releaseUrl || `https://github.com/${cfg.githubRepo}`;
         }
       } catch (e) {}
 
@@ -615,6 +617,8 @@
   }
 
   function handleBackNavigation() {
+    const gate = qs('age-gate');
+    if (gate && !gate.classList.contains('hidden')) return 'EXIT';
     const stage = qs('player-stage');
     if (state.isFullscreen || (stage && stage.classList.contains('is-fullscreen'))) {
       toggleFullscreen();
@@ -657,9 +661,11 @@
       if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
       if (document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
 
-      const scope = modalOpen ? qs('player-modal') : qs('main-content');
+      const ageGate = qs('age-gate');
+      const ageGateOpen = ageGate && !ageGate.classList.contains('hidden');
       const focusables = Array.from(document.querySelectorAll('.focusable')).filter((el) => {
-        if (el.offsetParent === null) return false;
+        if (el.offsetParent === null || el.disabled) return false;
+        if (ageGateOpen && !ageGate.contains(el)) return false;
         if (modalOpen && !qs('player-modal').contains(el)) return false;
         return true;
       });
@@ -715,10 +721,46 @@
     else if (keyCode === 89) { v.currentTime = Math.max(0, v.currentTime - 10); }
   };
 
+  let tvStarted = false;
+
+  function startTvApp() {
+    if (tvStarted) return;
+    tvStarted = true;
+    loadHomeRails().finally(hideSplash);
+    setTimeout(hideSplash, 1100);
+    startHeroRotation();
+    setTimeout(() => checkForUpdates(false), 1800);
+  }
+
+  function onAgeGateToggle(checked) {
+    const btn = qs('age-gate-continue');
+    if (!btn) return;
+    btn.disabled = !checked;
+    if (checked) btn.focus();
+  }
+
+  function confirmAgeGate() {
+    const cb = qs('age-gate-checkbox');
+    if (!cb || !cb.checked) return;
+    try { localStorage.setItem(AGE_GATE_KEY, 'true'); } catch (e) {}
+    const gate = qs('age-gate');
+    if (gate) gate.classList.add('hidden');
+    startTvApp();
+  }
+
+  function exitAppFromAgeGate() {
+    if (window.AndroidUpdater && typeof window.AndroidUpdater.exitApp === 'function') {
+      window.AndroidUpdater.exitApp();
+    }
+  }
+
   window.App = {
     navigate,
     closeModal,
     toggleFullscreen,
+    onAgeGateToggle,
+    confirmAgeGate,
+    exitAppFromAgeGate,
     openExternalPlayer: () => {
       if (state.currentStreamUrl) window.open(state.currentStreamUrl, '_blank', 'noopener,noreferrer');
     },
@@ -747,9 +789,28 @@
     setupSearch();
     setupDpadNavigation();
     renderCategoryPills();
-    loadHomeRails().finally(hideSplash);
-    setTimeout(hideSplash, 1100);
-    startHeroRotation();
-    setTimeout(() => checkForUpdates(false), 1800);
+    const checkLabel = document.querySelector('.age-gate-check');
+    if (checkLabel) {
+      checkLabel.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          const cb = qs('age-gate-checkbox');
+          if (cb) {
+            cb.checked = !cb.checked;
+            onAgeGateToggle(cb.checked);
+          }
+        }
+      });
+    }
+    let verified = false;
+    try { verified = localStorage.getItem(AGE_GATE_KEY) === 'true'; } catch (e) {}
+    if (verified) {
+      startTvApp();
+    } else {
+      hideSplash();
+      const gate = qs('age-gate');
+      if (gate) gate.classList.remove('hidden');
+      if (checkLabel) setTimeout(() => checkLabel.focus(), 100);
+    }
   });
 })();

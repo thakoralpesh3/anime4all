@@ -8,6 +8,26 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- 18+ Age Verification Gate (D-pad friendly, required before launch) -->
+  <div id="age-gate" class="age-gate hidden" role="dialog" aria-modal="true" aria-label="Age Verification 18 Plus">
+    <div class="age-gate-card">
+      <img src="logo.png" alt="Anime4All TV" class="age-gate-logo" />
+      <span class="age-gate-badge">18+ Age Advisory</span>
+      <h2 class="age-gate-title">Age Verification Required</h2>
+      <p class="age-gate-desc">
+        As per applicable government digital media guidelines, this application may display mature anime content (18+). Please confirm your age before launching Anime4All TV.
+      </p>
+      <label for="age-gate-checkbox" class="age-gate-check focusable" tabindex="0">
+        <input type="checkbox" id="age-gate-checkbox" onchange="App.onAgeGateToggle(this.checked)" />
+        <span>I confirm that I am 18 years of age or older and agree to enter this app.</span>
+      </label>
+      <div class="age-gate-actions">
+        <button id="age-gate-exit" class="btn-ghost focusable" type="button" tabindex="0" onclick="App.exitAppFromAgeGate()">Exit</button>
+        <button id="age-gate-continue" class="btn-primary focusable" type="button" tabindex="0" disabled onclick="App.confirmAgeGate()">Continue to App</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Splash Screen -->
   <div id="splash" class="splash">
     <div class="splash-inner">

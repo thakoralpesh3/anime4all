@@ -94,20 +94,46 @@ jobs:
           grep -q "Verified using v3 scheme (APK Signature Scheme v3): true" /tmp/apksig.txt
           "$BUILD_TOOLS/aapt2" dump badging "$APK" | head -n 20
 
-      - name: Build Android TV APK
-        working-directory: android_tv
+      - name: Build & Sign Android TV Release APK (v1 + v2 + v3)
+        env:
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          cd android_tv
           npm install --no-audit --no-fund
           npx cap sync android
           cd android
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon
+          ./gradlew :app:assembleRelease --no-daemon
+          cd ../..
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          UNSIGNED="android_tv/android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          ALIGNED="android_tv/android/app/build/outputs/apk/release/app-release-aligned.apk"
+          APK="android_tv/android/app/build/outputs/apk/release/app-release.apk"
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$UNSIGNED" "$ALIGNED"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$ANDROID_KEYSTORE_PATH" \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass "env:ANDROID_KEYSTORE_PASSWORD" \
+            --key-pass "env:ANDROID_KEY_PASSWORD" \
+            --min-sdk-version 21 \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "$APK" \
+            "$ALIGNED"
+          "$BUILD_TOOLS/apksigner" verify --verbose --min-sdk-version 21 --print-certs "$APK" | tee /tmp/tv-apksig.txt
+          grep -q "Verified using v1 scheme (JAR signing): true" /tmp/tv-apksig.txt
+          grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" /tmp/tv-apksig.txt
+          grep -q "Verified using v3 scheme (APK Signature Scheme v3): true" /tmp/tv-apksig.txt
+          "$BUILD_TOOLS/aapt2" dump badging "$APK" | head -n 20
 
       - name: Collect APKs
         run: |
           mkdir -p out-apks
           cp android_app/android/app/build/outputs/apk/release/app-release.apk "out-apks/Anime4All-smartphone.apk"
-          cp android_tv/android/app/build/outputs/apk/debug/app-debug.apk "out-apks/Anime4All-android-tv.apk"
+          cp android_tv/android/app/build/outputs/apk/release/app-release.apk "out-apks/Anime4All-android-tv.apk"
           ls -lh out-apks/
 
       - uses: actions/upload-artifact@v4
@@ -154,59 +180,52 @@ jobs:
             export ECR_REAL_ADB="$(command -v adb)"
             export PATH="$PWD/mobile-agent-testers/scripts/android/shim:$PATH"
 
-            echo "=== Testing Smartphone APK (com.anime4all.app) ==="
+            echo "=== Testing Smartphone In-Place Upgrade + 18+ Age Gate (com.anime4all.app) ==="
             adb wait-for-device
             adb shell settings put system accelerometer_rotation 0
             adb shell settings put system user_rotation 0
+            curl -fsSL -o /tmp/prev-smartphone.apk "https://raw.githubusercontent.com/thakoralpesh3/anime4all/main/Anime4All-smartphone.apk" && adb install -r -g /tmp/prev-smartphone.apk || true
             adb install -r -g "apks/Anime4All-smartphone.apk"
             adb logcat -c
             adb shell monkey -p "com.anime4all.app" -c android.intent.category.LAUNCHER 1
-            sleep 10
-            # First dump warms up Chromium WebView accessibility tree, then wait for catalog render
+            sleep 8
             adb shell uiautomator dump /data/local/tmp/warmup.xml >/dev/null 2>&1 || true
-            sleep 4
+            sleep 3
+            python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/phone" 01_age_gate | tee test-reports/phone/screen_01_age_gate.txt
+            # Tap 18+ checkbox, then Continue to App (coordinates parsed from XML for resilience)
+            python3 -c "import re, subprocess, time, xml.etree.ElementTree as ET; r=ET.parse('test-reports/phone/01_age_gate.xml').getroot(); tap=lambda n: subprocess.run(['adb','shell','input','tap',str((int(m[0])+int(m[2]))//2),str((int(m[1])+int(m[3]))//2)], check=True) if (m:=re.findall(r'\d+', n.attrib.get('bounds',''))) and len(m)==4 else None; cb=[n for n in r.iter() if n.attrib.get('class')=='android.widget.CheckBox']; btn=[n for n in r.iter() if 'Continue to App' in (n.attrib.get('text','')+n.attrib.get('content-desc',''))]; cb and tap(cb[0]); time.sleep(0.5); btn and tap(btn[0])"
+            sleep 8
             python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/phone" 01 | tee test-reports/phone/screen_01.txt
             python3 mobile-agent-testers/scripts/android/crawl.py "$PWD/test-reports/phone/crawl" --app-id "com.anime4all.app" --persona anna --taps 24 --minutes 4 || true
 
-            # Exercise core JioHotstar-style phone flows: Watch Now -> Details -> Watchlist -> Notebook -> Back
+            # Relaunch to confirm age-gate acceptance persisted in localStorage
+            adb shell am force-stop "com.anime4all.app"
+            sleep 1
             adb shell monkey -p "com.anime4all.app" -c android.intent.category.LAUNCHER 1
-            sleep 6
-            # Tap WATCH NOW button on hero (305, 1073) to open Anime Details + Player
-            adb shell input tap 305 1073
-            sleep 6
-            python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/phone" 02 | tee test-reports/phone/screen_02.txt
-            # Tap Enter Fullscreen (620, 1665), dismiss first-run Android immersive cling if shown, capture 05, then Back out
-            adb shell input tap 620 1665
-            sleep 3
-            adb shell uiautomator dump /data/local/tmp/fs.xml >/dev/null 2>&1 || true
-            adb shell "grep -q 'Got it' /data/local/tmp/fs.xml 2>/dev/null" && adb shell input tap 1542 527 && sleep 1 || true
-            python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/phone" 05 | tee test-reports/phone/screen_05.txt
-            adb shell input keyevent KEYCODE_BACK
-            sleep 2
-            # Tap Back to return to Home, then Watchlist & Notebook bottom tabs
-            adb shell input keyevent KEYCODE_BACK
-            sleep 2
-            adb shell input tap 757 2265
-            sleep 3
-            python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/phone" 03 | tee test-reports/phone/screen_03.txt
-            adb shell input tap 971 2265
-            sleep 3
-            python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/phone" 04 | tee test-reports/phone/screen_04.txt
+            sleep 8
+            python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/phone" 02_relaunch | tee test-reports/phone/screen_02_relaunch.txt
             adb logcat -d -s AndroidRuntime:E capacitor:E WebViewChromium:E > test-reports/phone/logcat_errors.txt || true
 
-            echo "=== Testing Android TV APK (com.anime4all.tv) ==="
+            echo "=== Testing Android TV APK + 18+ Age Gate (com.anime4all.tv) ==="
             adb shell settings put system accelerometer_rotation 0
             adb shell settings put system user_rotation 1
             adb install -r -g "apks/Anime4All-android-tv.apk"
             adb logcat -c
             adb shell monkey -p "com.anime4all.tv" -c android.intent.category.LAUNCHER 1
-            sleep 10
-            python3 mobile-agent-testers/scripts/android/screen.py test-reports/tv 01 | tee test-reports/tv/screen_01.txt
-            adb shell input keyevent KEYCODE_DPAD_DOWN
+            sleep 8
+            adb shell uiautomator dump /data/local/tmp/tv_warmup.xml >/dev/null 2>&1 || true
+            sleep 2
+            python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/tv" 01_age_gate | tee test-reports/tv/screen_01_age_gate.txt
+            adb shell input keyevent KEYCODE_DPAD_CENTER
             sleep 1
             adb shell input keyevent KEYCODE_DPAD_CENTER
-            sleep 3
-            python3 mobile-agent-testers/scripts/android/screen.py test-reports/tv 02 | tee test-reports/tv/screen_02.txt
+            sleep 8
+            python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/tv" 01 | tee test-reports/tv/screen_01.txt
+            adb shell am force-stop "com.anime4all.tv"
+            sleep 1
+            adb shell monkey -p "com.anime4all.tv" -c android.intent.category.LAUNCHER 1
+            sleep 8
+            python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/tv" 02_relaunch | tee test-reports/tv/screen_02_relaunch.txt
             adb logcat -d -s AndroidRuntime:E capacitor:E > test-reports/tv/logcat_errors.txt || true
 
       - uses: actions/upload-artifact@v4

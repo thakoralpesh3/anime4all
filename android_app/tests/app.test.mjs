@@ -255,3 +255,27 @@ test('togglePlayerFullscreen and __syncFullscreenUi keep state and DOM synchroni
   assert.equal(container.classList.contains('is-fullscreen'), false);
   assert.equal(fsBtn.getAttribute('aria-label'), 'Enter Fullscreen');
 });
+
+test('18+ age gate requires checkbox before continuing and persists acceptance', () => {
+  const { app, win, storage, getEl } = setupEnv();
+  assert.equal(app.isAgeVerified(), false);
+  const gate = getEl('age-gate');
+  const cb = getEl('age-gate-checkbox');
+  const btn = getEl('age-gate-continue');
+  gate.classList.remove('hidden');
+
+  // Cannot proceed unchecked and Back exits app
+  cb.checked = false;
+  win.confirmAgeGate();
+  assert.equal(app.isAgeVerified(), false);
+  assert.equal(win.__capHandleBack(), 'EXIT');
+
+  // Checking enables Continue; confirming persists anime4all_age_verified
+  win.onAgeGateToggle(true);
+  assert.equal(btn.disabled, false);
+  cb.checked = true;
+  win.confirmAgeGate();
+  assert.equal(app.isAgeVerified(), true);
+  assert.equal(storage.getItem('anime4all_age_verified'), 'true');
+  assert.equal(gate.classList.contains('hidden'), true);
+});

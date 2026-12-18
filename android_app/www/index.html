@@ -11,6 +11,28 @@
 </head>
 <body class="flex flex-col min-h-screen antialiased selection:bg-brand-500/30 selection:text-brand-200 overflow-x-hidden bg-darkBg text-zinc-100">
 
+  <!-- 18+ Age Verification Gate (shown before launching app content) -->
+  <div id="age-gate" class="fixed inset-0 w-full h-full h-[100dvh] z-[10000] hidden flex items-center justify-center p-4 bg-[#030303] overflow-y-auto" role="dialog" aria-modal="true" aria-label="Age Verification 18 Plus">
+    <div class="w-full max-w-md bg-panelBg border border-borderLine rounded-2xl p-6 shadow-2xl space-y-5 text-center">
+      <div class="flex flex-col items-center gap-2">
+        <img src="logo.png" alt="Anime4All" class="w-14 h-14 object-contain rounded-xl" />
+        <span class="inline-flex items-center px-3 py-1 rounded-full bg-red-600/20 border border-red-500/40 text-red-400 text-xs font-black tracking-wider uppercase">18+ Age Advisory</span>
+        <h2 class="text-xl font-black text-white">Age Verification Required</h2>
+        <p class="text-xs text-zinc-400 leading-relaxed">
+          As per applicable government digital media guidelines, this application may display mature anime content (18+). Please confirm your age before launching Anime4All.
+        </p>
+      </div>
+      <label for="age-gate-checkbox" class="flex items-start gap-3 p-3.5 rounded-xl bg-zinc-900 border border-zinc-800 text-left cursor-pointer min-h-[48px]">
+        <input type="checkbox" id="age-gate-checkbox" onchange="onAgeGateToggle(this.checked)" class="mt-0.5 w-5 h-5 accent-purple-500 flex-shrink-0" />
+        <span class="text-xs text-zinc-200 font-semibold leading-snug">I confirm that I am 18 years of age or older and agree to enter this app.</span>
+      </label>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button type="button" id="age-gate-exit" onclick="exitAppFromAgeGate()" class="flex-1 min-h-[48px] px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-300 text-xs font-bold hover:text-white">Exit</button>
+        <button type="button" id="age-gate-continue" onclick="confirmAgeGate()" disabled class="flex-1 min-h-[48px] px-4 py-3 rounded-xl bg-brand-600 text-white text-xs font-bold opacity-40 cursor-not-allowed">Continue to App</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Global Fullscreen Initial Preloader Animation -->
   <div id="app-preloader" class="fixed inset-0 w-full h-full h-[100dvh] z-[9999] flex flex-col items-center justify-center bg-[#030303] overflow-hidden select-none transition-all duration-500 ease-out" role="status" aria-label="Loading Anime4All">
     <div class="relative flex items-center justify-center pointer-events-none">
@@ -76,7 +98,7 @@
       <div class="space-y-3 text-sm">
         <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
           <span class="text-zinc-400">App Version</span>
-          <span id="modal-app-version" class="font-mono text-xs text-brand-400 font-bold">v1.2.1</span>
+          <span id="modal-app-version" class="font-mono text-xs text-brand-400 font-bold">v1.2.2</span>
         </div>
         <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
           <span class="text-zinc-400">Update Status</span>

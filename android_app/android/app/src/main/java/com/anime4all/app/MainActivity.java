@@ -33,6 +33,7 @@ public class MainActivity extends BridgeActivity {
             WebSettings ws = wv.getSettings();
             ws.setMediaPlaybackRequiresUserGesture(false);
             ws.setDomStorageEnabled(true);
+            ws.setDatabaseEnabled(true);
             ws.setJavaScriptEnabled(true);
             ws.setSupportMultipleWindows(false);
             ws.setJavaScriptCanOpenWindowsAutomatically(false);
@@ -46,6 +47,26 @@ public class MainActivity extends BridgeActivity {
                     if (url != null && (url.startsWith("https://github.com/thakoralpesh3/anime4all") || url.startsWith("https://raw.githubusercontent.com/thakoralpesh3/anime4all"))) {
                         runOnUiThread(() -> openExternalUri(url));
                     }
+                }
+
+                @JavascriptInterface
+                public void exitApp() {
+                    runOnUiThread(() -> finishAffinity());
+                }
+
+                @JavascriptInterface
+                public void shareBackup(String json) {
+                    if (json == null || json.isEmpty()) return;
+                    runOnUiThread(() -> {
+                        try {
+                            Intent send = new Intent(Intent.ACTION_SEND);
+                            send.setType("application/json");
+                            send.putExtra(Intent.EXTRA_SUBJECT, "Anime4All Backup");
+                            send.putExtra(Intent.EXTRA_TEXT, json);
+                            startActivity(Intent.createChooser(send, "Save Anime4All Backup"));
+                        } catch (ActivityNotFoundException ignored) {
+                        }
+                    });
                 }
             }, "AndroidUpdater");
             wv.setDownloadListener((url, userAgent, contentDisposition, mimetype, contentLength) -> {
