@@ -24,7 +24,7 @@ Download the official standalone Android packages directly to your device withou
 | Platform / Target | Edition | File | Direct Download Link | Size | Key Capabilities |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | 📱 **Android Phone & Tablet** | Mobile Edition | `Anime4All-smartphone.apk` | [⬇️ **Download Smartphone APK**](https://raw.githubusercontent.com/thakoralpesh3/anime4all/main/Anime4All-smartphone.apk) | ~4.0 MB | Touch-optimized, gesture controls, responsive layout |
-| 📺 **Android TV & FireStick** | TV Remote Edition | `Anime4All-android-tv.apk` | [⬇️ **Download Android TV APK**](https://raw.githubusercontent.com/thakoralpesh3/anime4all/main/Anime4All-android-tv.apk) | ~218 KB | Hardware D-Pad TV remote navigation, active focus indicators |
+| 📺 **Android TV & FireStick** | TV Remote Edition | `Anime4All-android-tv.apk` | [⬇️ **Download Android TV APK**](https://raw.githubusercontent.com/thakoralpesh3/anime4all/main/Anime4All-android-tv.apk) | ~3.3 MB | Hardware D-Pad TV remote navigation, active focus indicators |
 | 🌐 **Universal Android** | All Devices | `Anime4All-universal.apk` | [⬇️ **Download Universal APK**](https://raw.githubusercontent.com/thakoralpesh3/anime4all/main/Anime4All-universal.apk) | ~218 KB | Compatible with all Android architectures & versions |
 
 ### Direct URLs:
