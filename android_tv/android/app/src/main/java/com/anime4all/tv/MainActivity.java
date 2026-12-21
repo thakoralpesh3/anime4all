@@ -15,6 +15,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebChromeClient;
 
@@ -43,7 +44,7 @@ public class MainActivity extends BridgeActivity {
             wv.addJavascriptInterface(new Object() {
                 @JavascriptInterface
                 public void openUpdateUrl(String url) {
-                    if (url != null && (url.startsWith("https://github.com/thakoralpesh3/anime4all") || url.startsWith("https://raw.githubusercontent.com/thakoralpesh3/anime4all"))) {
+                    if (isAllowedUpdateUrl(url)) {
                         runOnUiThread(() -> openExternalUri(url));
                     }
                 }
@@ -118,12 +119,32 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private boolean isAllowedUpdateUrl(String url) {
+        return url != null && (
+            url.startsWith("https://github.com/thakoralpesh3/anime4all") ||
+            url.startsWith("https://raw.githubusercontent.com/thakoralpesh3/anime4all") ||
+            url.startsWith("https://objects.githubusercontent.com/") ||
+            url.startsWith("https://release-assets.githubusercontent.com/")
+        );
+    }
+
     private void openExternalUri(String url) {
         try {
             Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            intent.addCategory(Intent.CATEGORY_BROWSABLE);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
-        } catch (ActivityNotFoundException ignored) {
+        } catch (ActivityNotFoundException err) {
+            try {
+                Intent chooser = Intent.createChooser(
+                    new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE),
+                    "Open in Browser"
+                );
+                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(chooser);
+            } catch (ActivityNotFoundException ignored) {
+                Toast.makeText(this, "No browser app found to open download link.", Toast.LENGTH_LONG).show();
+            }
         }
     }
 

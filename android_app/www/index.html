@@ -98,7 +98,7 @@
       <div class="space-y-3 text-sm">
         <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
           <span class="text-zinc-400">App Version</span>
-          <span id="modal-app-version" class="font-mono text-xs text-brand-400 font-bold">v1.2.2</span>
+          <span id="modal-app-version" class="font-mono text-xs text-brand-400 font-bold">v1.2.3</span>
         </div>
         <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
           <span class="text-zinc-400">Update Status</span>
@@ -126,11 +126,14 @@
         </div>
       </div>
       <div class="flex flex-col gap-2">
+        <button type="button" onclick="toggleShortcutsModal(false); reloadPage();" class="w-full py-3 bg-zinc-900 border border-zinc-700 hover:border-zinc-500 text-zinc-200 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2">
+          <i data-lucide="refresh-cw" class="w-4 h-4 text-brand-400"></i> Reload / Refresh Page
+        </button>
         <button type="button" onclick="checkForUpdates(true)" class="w-full py-3 bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2">
-          <i data-lucide="refresh-cw" class="w-4 h-4"></i> Check for Updates Now
+          <i data-lucide="sparkles" class="w-4 h-4"></i> Check for Updates Now
         </button>
         <button type="button" id="modal-update-download" onclick="downloadAppUpdate()" class="hidden w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2">
-          <i data-lucide="download" class="w-4 h-4"></i> Download APK Update
+          <i data-lucide="download" class="w-4 h-4"></i> Download in Browser
         </button>
       </div>
     </div>
@@ -228,6 +231,11 @@
         </div>
       </div>
 
+      <!-- Reload Page Button (tablet/desktop top bar; also available in mobile drawer & modal) -->
+      <button type="button" onclick="reloadPage()" aria-label="Reload Page" class="hidden sm:flex items-center justify-center p-2 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white active:scale-90 transition-transform">
+        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+      </button>
+
       <!-- Controls & Update Trigger -->
       <button type="button" onclick="toggleShortcutsModal(true)" aria-label="Controls and Updates" class="flex items-center justify-center p-2 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white active:scale-90 transition-transform relative">
         <i data-lucide="keyboard" class="w-4 h-4"></i>
@@ -243,7 +251,7 @@
       <span id="update-banner-text">New Anime4All update available</span>
     </div>
     <div class="flex items-center gap-2">
-      <a id="update-download-link" href="https://github.com/thakoralpesh3/anime4all/raw/main/Anime4All-smartphone.apk" onclick="return downloadAppUpdate(event)" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white font-bold inline-flex items-center min-h-[48px]">Update Now</a>
+      <a id="update-download-link" href="https://github.com/thakoralpesh3/anime4all/raw/main/Anime4All-smartphone.apk" onclick="return downloadAppUpdate(event)" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white font-bold inline-flex items-center min-h-[48px]">Download in Browser</a>
       <button type="button" onclick="dismissUpdateBanner()" class="px-4 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-300 font-semibold">Later</button>
     </div>
   </div>
@@ -267,7 +275,8 @@
       <button type="button" onclick="navigateTo('category/Most Popular')" class="px-6 py-3 text-xl font-bold text-white hover:text-brand-500 transition-colors active:scale-95">Popular</button>
       <button type="button" onclick="navigateTo('watchlist')" class="px-6 py-3 text-xl font-bold text-brand-400 hover:text-white transition-colors active:scale-95 flex items-center justify-center gap-2"><i data-lucide="bookmark" class="w-5 h-5"></i> Watchlist</button>
       <button type="button" onclick="navigateTo('journal')" class="px-6 py-3 text-xl font-bold text-emerald-400 hover:text-white transition-colors active:scale-95 flex items-center justify-center gap-2"><i data-lucide="book-open" class="w-5 h-5"></i> Notebook</button>
-      <button type="button" onclick="toggleMobileMenu(); checkForUpdates(true);" class="px-6 py-3 text-sm font-bold text-zinc-300 bg-zinc-900 border border-zinc-800 rounded-xl flex items-center justify-center gap-2"><i data-lucide="refresh-cw" class="w-4 h-4 text-brand-400"></i> Check Updates</button>
+      <button type="button" onclick="toggleMobileMenu(); reloadPage();" class="px-6 py-3 text-sm font-bold text-zinc-200 bg-zinc-900 border border-zinc-800 rounded-xl flex items-center justify-center gap-2"><i data-lucide="refresh-cw" class="w-4 h-4 text-emerald-400"></i> Reload Page</button>
+      <button type="button" onclick="toggleMobileMenu(); checkForUpdates(true);" class="px-6 py-3 text-sm font-bold text-zinc-300 bg-zinc-900 border border-zinc-800 rounded-xl flex items-center justify-center gap-2"><i data-lucide="sparkles" class="w-4 h-4 text-brand-400"></i> Check Updates</button>
     </div>
   </div>
 

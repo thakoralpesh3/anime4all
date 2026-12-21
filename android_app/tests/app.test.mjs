@@ -279,3 +279,11 @@ test('18+ age gate requires checkbox before continuing and persists acceptance',
   assert.equal(storage.getItem('anime4all_age_verified'), 'true');
   assert.equal(gate.classList.contains('hidden'), true);
 });
+
+test('reloadPage clears API cache and re-renders active route', () => {
+  const { app, win } = setupEnv();
+  app.apiCache.set('k1', { cached: true });
+  assert.equal(app.apiCache.size, 1);
+  win.reloadPage();
+  assert.equal(app.apiCache.size, 0);
+});

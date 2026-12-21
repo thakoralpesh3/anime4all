@@ -1,6 +1,6 @@
 (function (global) {
-  const APP_VERSION = '1.2.2';
-  const APP_VERSION_CODE = 5;
+  const APP_VERSION = '1.2.3';
+  const APP_VERSION_CODE = 6;
   const AGE_GATE_KEY = 'anime4all_age_verified';
   const GITHUB_REPO = 'thakoralpesh3/anime4all';
   const ANILIST_API_URL = 'https://graphql.anilist.co';
@@ -200,6 +200,13 @@
     if (typeof global.open === 'function') global.open(url, '_blank', 'noopener,noreferrer');
     return false;
   }
+
+  global.reloadPage = () => {
+    apiCache.clear();
+    showToast('Refreshing page...', 'info');
+    const route = appHistoryStack.at(-1) || '';
+    handleRoute(route);
+  };
 
   global.dismissUpdateBanner = () => {
     document.getElementById('update-banner')?.classList.add('hidden');
@@ -1504,6 +1511,8 @@
       checkForUpdates,
       importDataFromString,
       handleRoute,
+      reloadPage: global.reloadPage,
+      apiCache,
       isAgeVerified,
     };
   }

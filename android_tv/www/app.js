@@ -2,8 +2,8 @@
   const cfg = window.SITE_CONFIG;
   if (!cfg) return;
 
-  const APP_VERSION = '1.2.0';
-  const APP_VERSION_CODE = 3;
+  const APP_VERSION = '1.2.1';
+  const APP_VERSION_CODE = 4;
   const AGE_GATE_KEY = 'anime4all_age_verified';
   const STORAGE_LIST_KEY = cfg.id + '_watchlist_v1';
   const STORAGE_SERVER_KEY = cfg.id + '_server_v1';
@@ -86,6 +86,7 @@
         if (txt) txt.textContent = `${cfg.name} v${latestVer} is available (installed: v${APP_VERSION})`;
         if (link && downloadUrl) link.href = downloadUrl;
         if (banner) banner.classList.remove('hidden');
+        if (state.tab === 'settings') renderSettings();
       } else {
         state.updateStatus = `Up to date (v${APP_VERSION})`;
       }
@@ -364,7 +365,8 @@
         <p id="setting-update-status">${escapeHtml(state.updateStatus)}</p>
         <div class="hero-actions">
           <button id="check-update-btn" class="btn-secondary focusable" type="button">Check for Updates</button>
-          ${state.updateDownloadUrl ? `<a class="btn-primary focusable" target="_blank" rel="noopener noreferrer" href="${escapeHtml(state.updateDownloadUrl)}">Download Update</a>` : ''}
+          <button id="reload-page-btn" class="btn-secondary focusable" type="button" onclick="App.reloadPage()">Reload Page</button>
+          ${state.updateDownloadUrl ? `<a class="btn-primary focusable" target="_blank" rel="noopener noreferrer" onclick="return App.downloadAppUpdate(event)" href="${escapeHtml(state.updateDownloadUrl)}">Download in Browser</a>` : ''}
         </div>
       </div>
       <div class="setting-card">
@@ -754,6 +756,21 @@
     }
   }
 
+  function downloadAppUpdate(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const url = state.updateDownloadUrl || `https://github.com/${cfg.githubRepo}/raw/main/Anime4All-android-tv.apk`;
+    if (window.AndroidUpdater && typeof window.AndroidUpdater.openUpdateUrl === 'function') {
+      window.AndroidUpdater.openUpdateUrl(url);
+      return false;
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
+    return false;
+  }
+
+  function reloadPage() {
+    window.location.reload();
+  }
+
   window.App = {
     navigate,
     closeModal,
@@ -761,6 +778,8 @@
     onAgeGateToggle,
     confirmAgeGate,
     exitAppFromAgeGate,
+    downloadAppUpdate,
+    reloadPage,
     openExternalPlayer: () => {
       if (state.currentStreamUrl) window.open(state.currentStreamUrl, '_blank', 'noopener,noreferrer');
     },
