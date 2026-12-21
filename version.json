@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
-  "versionCode": 3,
+  "version": "1.2.1",
+  "versionCode": 4,
   "name": "Anime4All",
   "sourceDomain": "anime4all.gt.tc",
   "releaseUrl": "https://github.com/thakoralpesh3/anime4all",
@@ -11,13 +11,13 @@
   },
   "platforms": {
     "smartphone": {
-      "version": "1.2.2",
-      "versionCode": 5,
+      "version": "1.2.3",
+      "versionCode": 6,
       "download": "https://github.com/thakoralpesh3/anime4all/raw/main/Anime4All-smartphone.apk"
     },
     "android-tv": {
-      "version": "1.2.0",
-      "versionCode": 3,
+      "version": "1.2.1",
+      "versionCode": 4,
       "download": "https://github.com/thakoralpesh3/anime4all/raw/main/Anime4All-android-tv.apk"
     }
   }
