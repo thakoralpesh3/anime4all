@@ -1,6 +1,6 @@
 (function (global) {
-  const APP_VERSION = '1.2.3';
-  const APP_VERSION_CODE = 6;
+  const APP_VERSION = '1.2.4';
+  const APP_VERSION_CODE = 7;
   const AGE_GATE_KEY = 'anime4all_age_verified';
   const GITHUB_REPO = 'thakoralpesh3/anime4all';
   const ANILIST_API_URL = 'https://graphql.anilist.co';
@@ -203,6 +203,10 @@
 
   global.reloadPage = () => {
     apiCache.clear();
+    if (global.AndroidUpdater && typeof global.AndroidUpdater.reloadPage === 'function') {
+      global.AndroidUpdater.reloadPage();
+      return;
+    }
     showToast('Refreshing page...', 'info');
     const route = appHistoryStack.at(-1) || '';
     handleRoute(route);

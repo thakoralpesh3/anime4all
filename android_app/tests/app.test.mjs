@@ -280,10 +280,17 @@ test('18+ age gate requires checkbox before continuing and persists acceptance',
   assert.equal(gate.classList.contains('hidden'), true);
 });
 
-test('reloadPage clears API cache and re-renders active route', () => {
+test('reloadPage clears API cache and invokes native reload when available', () => {
   const { app, win } = setupEnv();
   app.apiCache.set('k1', { cached: true });
   assert.equal(app.apiCache.size, 1);
   win.reloadPage();
   assert.equal(app.apiCache.size, 0);
+
+  let nativeReloaded = false;
+  app.apiCache.set('k2', { cached: true });
+  win.AndroidUpdater = { reloadPage: () => { nativeReloaded = true; } };
+  win.reloadPage();
+  assert.equal(app.apiCache.size, 0);
+  assert.equal(nativeReloaded, true);
 });

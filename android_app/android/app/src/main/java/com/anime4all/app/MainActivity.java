@@ -4,6 +4,8 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
@@ -12,12 +14,16 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebChromeClient;
+import com.getcapacitor.BridgeWebViewClient;
+import java.util.List;
+import java.util.Locale;
 
 public class MainActivity extends BridgeActivity {
     private View customView;
@@ -46,8 +52,16 @@ public class MainActivity extends BridgeActivity {
                 @JavascriptInterface
                 public void openUpdateUrl(String url) {
                     if (isAllowedUpdateUrl(url)) {
-                        runOnUiThread(() -> openExternalUri(url));
+                        runOnUiThread(() -> openExternalBrowser(url));
                     }
+                }
+
+                @JavascriptInterface
+                public void reloadPage() {
+                    runOnUiThread(() -> {
+                        WebView webView = getBridge().getWebView();
+                        if (webView != null) webView.reload();
+                    });
                 }
 
                 @JavascriptInterface
@@ -72,7 +86,18 @@ public class MainActivity extends BridgeActivity {
             }, "AndroidUpdater");
             wv.setDownloadListener((url, userAgent, contentDisposition, mimetype, contentLength) -> {
                 if (url != null && (url.startsWith("https://") || url.startsWith("http://"))) {
-                    openExternalUri(url);
+                    openExternalBrowser(url);
+                }
+            });
+            wv.setWebViewClient(new BridgeWebViewClient(getBridge()) {
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                    String url = request != null && request.getUrl() != null ? request.getUrl().toString() : "";
+                    if (isAllowedUpdateUrl(url) || url.toLowerCase(Locale.ROOT).endsWith(".apk")) {
+                        openExternalBrowser(url);
+                        return true;
+                    }
+                    return super.shouldOverrideUrlLoading(view, request);
                 }
             });
             wv.requestFocus();
@@ -147,22 +172,46 @@ public class MainActivity extends BridgeActivity {
         );
     }
 
-    private void openExternalUri(String url) {
+    private void openExternalBrowser(String url) {
+        Uri uri = Uri.parse(url);
+        Intent viewIntent = new Intent(Intent.ACTION_VIEW, uri)
+            .addCategory(Intent.CATEGORY_BROWSABLE)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        PackageManager pm = getPackageManager();
+        String selfPkg = getPackageName();
+        Intent probe = new Intent(Intent.ACTION_VIEW, Uri.parse("https://")).addCategory(Intent.CATEGORY_BROWSABLE);
+        ResolveInfo def = pm.resolveActivity(probe, PackageManager.MATCH_DEFAULT_ONLY);
+        String chosenPkg = null;
+        if (def != null && def.activityInfo != null) {
+            String pkg = def.activityInfo.packageName;
+            if (pkg != null && !pkg.equals("android") && !pkg.equals(selfPkg)) {
+                chosenPkg = pkg;
+            }
+        }
+        if (chosenPkg == null) {
+            List<ResolveInfo> browsers = pm.queryIntentActivities(probe, 0);
+            for (ResolveInfo ri : browsers) {
+                if (ri.activityInfo != null && ri.activityInfo.packageName != null && !ri.activityInfo.packageName.equals(selfPkg)) {
+                    chosenPkg = ri.activityInfo.packageName;
+                    break;
+                }
+            }
+        }
+        if (chosenPkg != null) {
+            viewIntent.setPackage(chosenPkg);
+        }
         try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-            intent.addCategory(Intent.CATEGORY_BROWSABLE);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(intent);
+            startActivity(viewIntent);
         } catch (ActivityNotFoundException err) {
             try {
                 Intent chooser = Intent.createChooser(
-                    new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE),
-                    "Open in Browser"
+                    new Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE),
+                    "Open in External Browser"
                 );
                 chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(chooser);
             } catch (ActivityNotFoundException ignored) {
-                Toast.makeText(this, "No browser app found to open download link.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "No external browser found to download update.", Toast.LENGTH_LONG).show();
             }
         }
     }

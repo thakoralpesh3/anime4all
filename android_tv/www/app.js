@@ -2,8 +2,8 @@
   const cfg = window.SITE_CONFIG;
   if (!cfg) return;
 
-  const APP_VERSION = '1.2.1';
-  const APP_VERSION_CODE = 4;
+  const APP_VERSION = '1.2.2';
+  const APP_VERSION_CODE = 5;
   const AGE_GATE_KEY = 'anime4all_age_verified';
   const STORAGE_LIST_KEY = cfg.id + '_watchlist_v1';
   const STORAGE_SERVER_KEY = cfg.id + '_server_v1';
@@ -768,6 +768,10 @@
   }
 
   function reloadPage() {
+    if (window.AndroidUpdater && typeof window.AndroidUpdater.reloadPage === 'function') {
+      window.AndroidUpdater.reloadPage();
+      return;
+    }
     window.location.reload();
   }
 

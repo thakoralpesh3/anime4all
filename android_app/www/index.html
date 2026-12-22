@@ -98,7 +98,7 @@
       <div class="space-y-3 text-sm">
         <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
           <span class="text-zinc-400">App Version</span>
-          <span id="modal-app-version" class="font-mono text-xs text-brand-400 font-bold">v1.2.3</span>
+          <span id="modal-app-version" class="font-mono text-xs text-brand-400 font-bold">v1.2.4</span>
         </div>
         <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
           <span class="text-zinc-400">Update Status</span>
@@ -141,8 +141,8 @@
 
   <!-- Sticky Header Navigation -->
   <nav class="top-nav sticky top-0 z-50 bg-darkBg/95 backdrop-blur-md border-b border-borderLine transition-all" aria-label="Top Navigation">
-    <div class="container mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-4">
-      <div class="flex items-center gap-2 sm:gap-4 md:gap-6 flex-shrink-0">
+    <div class="container mx-auto px-2 sm:px-4 h-16 flex items-center justify-between gap-1.5 sm:gap-4">
+      <div class="flex items-center gap-1.5 sm:gap-4 md:gap-6 flex-shrink-0">
         <!-- Mobile Menu Toggle -->
         <button type="button" onclick="toggleMobileMenu()" aria-label="Open Navigation Menu" class="md:hidden text-zinc-300 hover:text-white p-2 rounded-lg hover:bg-white/5 transition-all active:scale-95 flex items-center justify-center flex-shrink-0">
           <i data-lucide="menu" class="w-6 h-6"></i>
@@ -231,8 +231,8 @@
         </div>
       </div>
 
-      <!-- Reload Page Button (tablet/desktop top bar; also available in mobile drawer & modal) -->
-      <button type="button" onclick="reloadPage()" aria-label="Reload Page" class="hidden sm:flex items-center justify-center p-2 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white active:scale-90 transition-transform">
+      <!-- Always-visible Reload Page Button (recovers stuck pages/streams on all screen sizes) -->
+      <button type="button" onclick="reloadPage()" aria-label="Reload Page" class="flex items-center justify-center p-2 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white active:scale-90 transition-transform flex-shrink-0">
         <i data-lucide="refresh-cw" class="w-4 h-4"></i>
       </button>
 
