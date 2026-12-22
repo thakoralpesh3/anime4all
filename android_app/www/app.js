@@ -1,6 +1,6 @@
 (function (global) {
-  const APP_VERSION = '1.2.4';
-  const APP_VERSION_CODE = 7;
+  const APP_VERSION = '1.2.5';
+  const APP_VERSION_CODE = 8;
   const AGE_GATE_KEY = 'anime4all_age_verified';
   const GITHUB_REPO = 'thakoralpesh3/anime4all';
   const ANILIST_API_URL = 'https://graphql.anilist.co';
@@ -60,7 +60,7 @@
     search: { page: 1, hasNextPage: false, variables: {}, isEpisodes: false },
     watchlistFilter: 'all',
     updateStatus: `Running v${APP_VERSION}`,
-    updateUrl: `https://github.com/${GITHUB_REPO}/raw/main/Anime4All-smartphone.apk`,
+    updateUrl: `https://raw.githubusercontent.com/${GITHUB_REPO}/main/Anime4All-smartphone.apk`,
   };
 
   if ((!state.historyOrder || state.historyOrder.length === 0) && Object.keys(state.history).length > 0) {
@@ -107,6 +107,12 @@
     return 0;
   }
 
+  function toDirectDownloadUrl(url) {
+    const raw = String(url || '');
+    const prefix = `https://github.com/${GITHUB_REPO}/raw/`;
+    return raw.startsWith(prefix) ? `https://raw.githubusercontent.com/${GITHUB_REPO}/${raw.slice(prefix.length)}` : raw;
+  }
+
   async function fetchManifestUpdate() {
     const res = await fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/version.json?t=${Date.now()}`, {
       cache: 'no-store',
@@ -116,11 +122,12 @@
     const plat = (data.platforms && data.platforms.smartphone) || {};
     const version = plat.version || data.version || '';
     const versionCode = Number(plat.versionCode || data.versionCode || 0);
-    const download =
+    const download = toDirectDownloadUrl(
       plat.download ||
       (data.downloads && data.downloads.smartphone) ||
       data.releaseUrl ||
-      `https://github.com/${GITHUB_REPO}/raw/main/Anime4All-smartphone.apk`;
+      `https://raw.githubusercontent.com/${GITHUB_REPO}/main/Anime4All-smartphone.apk`
+    );
     if (!version) throw new Error('Missing version');
     return { version, versionCode, download };
   }
@@ -173,7 +180,11 @@
         const link = document.getElementById('update-download-link');
         const dot = document.getElementById('update-dot');
         if (txt) txt.textContent = `Anime4All v${info.version} is available (installed v${APP_VERSION})`;
-        if (link) link.href = info.download;
+        if (link) {
+          link.dataset = link.dataset || {};
+          link.dataset.url = info.download;
+          link.setAttribute('data-url', info.download);
+        }
         if (banner) banner.classList.remove('hidden');
         if (dot) dot.classList.remove('hidden');
         if (modalDlBtn) modalDlBtn.classList.remove('hidden');
@@ -192,7 +203,7 @@
 
   function downloadAppUpdate(e) {
     if (e && e.preventDefault) e.preventDefault();
-    const url = state.updateUrl || `https://github.com/${GITHUB_REPO}/raw/main/Anime4All-smartphone.apk`;
+    const url = toDirectDownloadUrl(state.updateUrl || `https://raw.githubusercontent.com/${GITHUB_REPO}/main/Anime4All-smartphone.apk`);
     if (global.AndroidUpdater && typeof global.AndroidUpdater.openUpdateUrl === 'function') {
       global.AndroidUpdater.openUpdateUrl(url);
       return false;

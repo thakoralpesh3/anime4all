@@ -2,8 +2,8 @@
   const cfg = window.SITE_CONFIG;
   if (!cfg) return;
 
-  const APP_VERSION = '1.2.2';
-  const APP_VERSION_CODE = 5;
+  const APP_VERSION = '1.2.3';
+  const APP_VERSION_CODE = 6;
   const AGE_GATE_KEY = 'anime4all_age_verified';
   const STORAGE_LIST_KEY = cfg.id + '_watchlist_v1';
   const STORAGE_SERVER_KEY = cfg.id + '_server_v1';
@@ -47,6 +47,12 @@
     return 0;
   }
 
+  function toDirectDownloadUrl(url) {
+    const raw = String(url || '');
+    const prefix = `https://github.com/${cfg.githubRepo}/raw/`;
+    return raw.startsWith(prefix) ? `https://raw.githubusercontent.com/${cfg.githubRepo}/${raw.slice(prefix.length)}` : raw;
+  }
+
   async function checkForUpdates(manual = false) {
     const statusEl = qs('setting-update-status');
     if (manual && statusEl) statusEl.textContent = 'Checking for updates...';
@@ -79,12 +85,12 @@
       if (!latestVer) throw new Error('Update manifest unavailable');
       if (compareVersions(latestVer, APP_VERSION) > 0) {
         state.updateStatus = `Update available: v${latestVer} (current v${APP_VERSION})`;
-        state.updateDownloadUrl = downloadUrl;
+        state.updateDownloadUrl = toDirectDownloadUrl(downloadUrl);
         const banner = qs('update-banner');
         const txt = qs('update-banner-text');
         const link = qs('update-download-link');
         if (txt) txt.textContent = `${cfg.name} v${latestVer} is available (installed: v${APP_VERSION})`;
-        if (link && downloadUrl) link.href = downloadUrl;
+        if (link) link.setAttribute('data-url', state.updateDownloadUrl);
         if (banner) banner.classList.remove('hidden');
         if (state.tab === 'settings') renderSettings();
       } else {
@@ -366,7 +372,7 @@
         <div class="hero-actions">
           <button id="check-update-btn" class="btn-secondary focusable" type="button">Check for Updates</button>
           <button id="reload-page-btn" class="btn-secondary focusable" type="button" onclick="App.reloadPage()">Reload Page</button>
-          ${state.updateDownloadUrl ? `<a class="btn-primary focusable" target="_blank" rel="noopener noreferrer" onclick="return App.downloadAppUpdate(event)" href="${escapeHtml(state.updateDownloadUrl)}">Download in Browser</a>` : ''}
+          ${state.updateDownloadUrl ? `<button class="btn-primary focusable" type="button" onclick="App.downloadAppUpdate(event)">Download in Browser</button>` : ''}
         </div>
       </div>
       <div class="setting-card">
@@ -758,7 +764,7 @@
 
   function downloadAppUpdate(e) {
     if (e && e.preventDefault) e.preventDefault();
-    const url = state.updateDownloadUrl || `https://github.com/${cfg.githubRepo}/raw/main/Anime4All-android-tv.apk`;
+    const url = toDirectDownloadUrl(state.updateDownloadUrl || `https://raw.githubusercontent.com/${cfg.githubRepo}/main/Anime4All-android-tv.apk`);
     if (window.AndroidUpdater && typeof window.AndroidUpdater.openUpdateUrl === 'function') {
       window.AndroidUpdater.openUpdateUrl(url);
       return false;

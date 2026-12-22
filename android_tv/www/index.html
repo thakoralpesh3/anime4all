@@ -93,7 +93,7 @@
       <div id="update-banner" class="update-banner hidden" role="region" aria-label="App Update">
         <span id="update-banner-text">New version available</span>
         <div class="update-banner-actions">
-          <a id="update-download-link" class="btn-primary focusable" onclick="return App.downloadAppUpdate(event)" target="_blank" rel="noopener noreferrer" href="#">Download in Browser</a>
+          <button id="update-download-link" class="btn-primary focusable" type="button" onclick="App.downloadAppUpdate(event)">Download in Browser</button>
           <button id="update-dismiss-btn" class="btn-ghost focusable" type="button" onclick="App.dismissUpdateBanner()">Later</button>
         </div>
       </div>

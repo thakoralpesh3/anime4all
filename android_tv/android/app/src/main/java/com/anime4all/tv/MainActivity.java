@@ -153,26 +153,60 @@ public class MainActivity extends BridgeActivity {
         );
     }
 
+    private boolean isExcludedBrowserPkg(String pkg) {
+        if (pkg == null || pkg.isEmpty()) return true;
+        String lower = pkg.toLowerCase(Locale.ROOT);
+        return pkg.equals("android") ||
+            pkg.equals(getPackageName()) ||
+            lower.equals("com.google.android.googlequicksearchbox") ||
+            lower.equals("com.github.android") ||
+            lower.equals("com.android.vending") ||
+            lower.contains("webview");
+    }
+
     private void openExternalBrowser(String url) {
-        Uri uri = Uri.parse(url);
+        String targetUrl = url;
+        if (targetUrl.startsWith("https://github.com/thakoralpesh3/anime4all/raw/")) {
+            targetUrl = "https://raw.githubusercontent.com/thakoralpesh3/anime4all/" +
+                targetUrl.substring("https://github.com/thakoralpesh3/anime4all/raw/".length());
+        }
+        Uri uri = Uri.parse(targetUrl);
         Intent viewIntent = new Intent(Intent.ACTION_VIEW, uri)
             .addCategory(Intent.CATEGORY_BROWSABLE)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PackageManager pm = getPackageManager();
-        String selfPkg = getPackageName();
         Intent probe = new Intent(Intent.ACTION_VIEW, Uri.parse("https://")).addCategory(Intent.CATEGORY_BROWSABLE);
-        ResolveInfo def = pm.resolveActivity(probe, PackageManager.MATCH_DEFAULT_ONLY);
+        String[] preferredBrowsers = new String[] {
+            "com.android.chrome",
+            "org.mozilla.firefox",
+            "com.brave.browser",
+            "com.microsoft.emmx",
+            "com.sec.android.app.sbrowser",
+            "com.opera.browser",
+            "com.vivaldi.browser",
+            "com.duckduckgo.mobile.android",
+            "com.kiwibrowser.browser"
+        };
         String chosenPkg = null;
-        if (def != null && def.activityInfo != null) {
-            String pkg = def.activityInfo.packageName;
-            if (pkg != null && !pkg.equals("android") && !pkg.equals(selfPkg)) {
-                chosenPkg = pkg;
+        ResolveInfo def = pm.resolveActivity(probe, PackageManager.MATCH_DEFAULT_ONLY);
+        if (def != null && def.activityInfo != null && !isExcludedBrowserPkg(def.activityInfo.packageName)) {
+            chosenPkg = def.activityInfo.packageName;
+        }
+        List<ResolveInfo> browsers = pm.queryIntentActivities(probe, 0);
+        if (chosenPkg == null) {
+            outer:
+            for (String pref : preferredBrowsers) {
+                for (ResolveInfo ri : browsers) {
+                    if (ri.activityInfo != null && pref.equals(ri.activityInfo.packageName)) {
+                        chosenPkg = pref;
+                        break outer;
+                    }
+                }
             }
         }
         if (chosenPkg == null) {
-            List<ResolveInfo> browsers = pm.queryIntentActivities(probe, 0);
             for (ResolveInfo ri : browsers) {
-                if (ri.activityInfo != null && ri.activityInfo.packageName != null && !ri.activityInfo.packageName.equals(selfPkg)) {
+                if (ri.activityInfo != null && !isExcludedBrowserPkg(ri.activityInfo.packageName)) {
                     chosenPkg = ri.activityInfo.packageName;
                     break;
                 }
@@ -187,7 +221,7 @@ public class MainActivity extends BridgeActivity {
             try {
                 Intent chooser = Intent.createChooser(
                     new Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE),
-                    "Open in External Browser"
+                    "Open in External Browser to Download APK"
                 );
                 chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(chooser);

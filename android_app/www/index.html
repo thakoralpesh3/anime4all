@@ -98,7 +98,7 @@
       <div class="space-y-3 text-sm">
         <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
           <span class="text-zinc-400">App Version</span>
-          <span id="modal-app-version" class="font-mono text-xs text-brand-400 font-bold">v1.2.4</span>
+          <span id="modal-app-version" class="font-mono text-xs text-brand-400 font-bold">v1.2.5</span>
         </div>
         <div class="flex justify-between items-center py-1.5 border-b border-zinc-900">
           <span class="text-zinc-400">Update Status</span>
@@ -251,7 +251,7 @@
       <span id="update-banner-text">New Anime4All update available</span>
     </div>
     <div class="flex items-center gap-2">
-      <a id="update-download-link" href="https://github.com/thakoralpesh3/anime4all/raw/main/Anime4All-smartphone.apk" onclick="return downloadAppUpdate(event)" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white font-bold inline-flex items-center min-h-[48px]">Download in Browser</a>
+      <button type="button" id="update-download-link" onclick="downloadAppUpdate()" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white font-bold inline-flex items-center min-h-[48px]">Download in Browser</button>
       <button type="button" onclick="dismissUpdateBanner()" class="px-4 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-300 font-semibold">Later</button>
     </div>
   </div>

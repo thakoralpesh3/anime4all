@@ -138,13 +138,14 @@ test('compareVersions and checkForUpdates reads platforms.smartphone first', asy
   const banner = getEl('update-banner');
   assert.equal(banner.classList.contains('hidden'), false);
   assert.match(getEl('update-banner-text').textContent, /1\.3\.0/);
-  assert.equal(getEl('update-download-link').href, manifest.platforms.smartphone.download);
+  const expectedDirectUrl = 'https://raw.githubusercontent.com/thakoralpesh3/anime4all/main/Anime4All-smartphone.apk';
+  assert.equal(getEl('update-download-link').getAttribute('data-url'), expectedDirectUrl);
   assert.equal(getEl('modal-update-download').classList.contains('hidden'), false);
 
   let openedUrl = '';
   globalThis.window.AndroidUpdater = { openUpdateUrl: (u) => { openedUrl = u; } };
   globalThis.window.downloadAppUpdate();
-  assert.equal(openedUrl, manifest.platforms.smartphone.download);
+  assert.equal(openedUrl, expectedDirectUrl);
 });
 
 test('checkForUpdates falls back to GitHub releases API and reports offline errors', async () => {
@@ -164,7 +165,7 @@ test('checkForUpdates falls back to GitHub releases API and reports offline erro
   });
   await app.checkForUpdates(true);
   assert.equal(getEl('update-banner').classList.contains('hidden'), false);
-  assert.match(getEl('update-download-link').href, /Anime4All-smartphone\.apk$/);
+  assert.match(getEl('update-download-link').getAttribute('data-url'), /Anime4All-smartphone\.apk$/);
 
   const offlineEnv = setupEnv(async () => { throw new Error('network down'); });
   await offlineEnv.app.checkForUpdates(true);
