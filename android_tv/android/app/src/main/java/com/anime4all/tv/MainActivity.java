@@ -46,6 +46,7 @@ public class MainActivity extends BridgeActivity {
             ws.setJavaScriptCanOpenWindowsAutomatically(false);
             wv.setFocusable(true);
             wv.setFocusableInTouchMode(true);
+            wv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
             WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0);
             wv.addJavascriptInterface(new Object() {
                 @JavascriptInterface
@@ -66,6 +67,21 @@ public class MainActivity extends BridgeActivity {
                 @JavascriptInterface
                 public void exitApp() {
                     runOnUiThread(() -> finishAffinity());
+                }
+
+                @JavascriptInterface
+                public void shareBackup(String json) {
+                    if (json == null || json.isEmpty()) return;
+                    runOnUiThread(() -> {
+                        try {
+                            Intent send = new Intent(Intent.ACTION_SEND);
+                            send.setType("application/json");
+                            send.putExtra(Intent.EXTRA_SUBJECT, "Anime4All TV Backup");
+                            send.putExtra(Intent.EXTRA_TEXT, json);
+                            startActivity(Intent.createChooser(send, "Save Anime4All TV Backup"));
+                        } catch (ActivityNotFoundException ignored) {
+                        }
+                    });
                 }
             }, "AndroidUpdater");
             wv.setDownloadListener((url, userAgent, contentDisposition, mimetype, contentLength) -> {
@@ -117,7 +133,7 @@ public class MainActivity extends BridgeActivity {
                         | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
                         | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                     );
-                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
                     fullscreenContainer.requestFocus();
                 }
 
@@ -130,14 +146,17 @@ public class MainActivity extends BridgeActivity {
                         fullscreenContainer = null;
                     }
                     decor.setSystemUiVisibility(originalSystemUiVisibility);
-                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
                     if (customViewCallback != null) {
                         customViewCallback.onCustomViewHidden();
                         customViewCallback = null;
                     }
                     customView = null;
                     WebView webView = getBridge().getWebView();
-                    if (webView != null) webView.requestFocus();
+                    if (webView != null) {
+                        webView.requestFocus();
+                        webView.evaluateJavascript("if (window.__syncFullscreenUi) window.__syncFullscreenUi(false);", null);
+                    }
                 }
             };
             wv.setWebChromeClient(customWebChromeClient);
@@ -268,7 +287,9 @@ public class MainActivity extends BridgeActivity {
                 code == KeyEvent.KEYCODE_MEDIA_PLAY ||
                 code == KeyEvent.KEYCODE_MEDIA_PAUSE ||
                 code == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD ||
-                code == KeyEvent.KEYCODE_MEDIA_REWIND)) {
+                code == KeyEvent.KEYCODE_MEDIA_REWIND ||
+                code == KeyEvent.KEYCODE_MEDIA_NEXT ||
+                code == KeyEvent.KEYCODE_MEDIA_PREVIOUS)) {
             WebView wv = getBridge().getWebView();
             if (wv != null) {
                 wv.evaluateJavascript("window.__capMediaKey && window.__capMediaKey(" + code + ");", null);

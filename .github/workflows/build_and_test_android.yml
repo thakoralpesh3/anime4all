@@ -102,6 +102,8 @@ jobs:
         run: |
           cd android_tv
           npm install --no-audit --no-fund
+          npm run build:css
+          npm test
           npx cap sync android
           cd android
           chmod +x gradlew
@@ -206,27 +208,29 @@ jobs:
             python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/phone" 02_relaunch | tee test-reports/phone/screen_02_relaunch.txt
             adb logcat -d -s AndroidRuntime:E capacitor:E WebViewChromium:E > test-reports/phone/logcat_errors.txt || true
 
-            echo "=== Testing Android TV APK + 18+ Age Gate (com.anime4all.tv) ==="
+            echo "=== Testing Android TV In-Place Upgrade + 18+ Age Gate + Player (com.anime4all.tv) ==="
             adb shell settings put system accelerometer_rotation 0
             adb shell settings put system user_rotation 1
+            curl -fsSL -o /tmp/prev-tv.apk "https://raw.githubusercontent.com/thakoralpesh3/anime4all/main/Anime4All-android-tv.apk" && adb install -r -g /tmp/prev-tv.apk || true
             adb install -r -g "apks/Anime4All-android-tv.apk"
             adb logcat -c
             adb shell monkey -p "com.anime4all.tv" -c android.intent.category.LAUNCHER 1
             sleep 8
             adb shell uiautomator dump /data/local/tmp/tv_warmup.xml >/dev/null 2>&1 || true
-            sleep 2
+            sleep 3
             python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/tv" 01_age_gate | tee test-reports/tv/screen_01_age_gate.txt
-            adb shell input keyevent KEYCODE_DPAD_CENTER
-            sleep 1
-            adb shell input keyevent KEYCODE_DPAD_CENTER
+            python3 -c "import re, subprocess, time, xml.etree.ElementTree as ET; r=ET.parse('test-reports/tv/01_age_gate.xml').getroot(); tap=lambda n: subprocess.run(['adb','shell','input','tap',str((int(m[0])+int(m[2]))//2),str((int(m[1])+int(m[3]))//2)], check=True) if (m:=re.findall(r'\d+', n.attrib.get('bounds',''))) and len(m)==4 else None; cb=[n for n in r.iter() if n.attrib.get('class')=='android.widget.CheckBox']; btn=[n for n in r.iter() if 'Continue to App' in (n.attrib.get('text','')+n.attrib.get('content-desc',''))]; cb and tap(cb[0]); time.sleep(0.5); btn and tap(btn[0])"
             sleep 8
             python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/tv" 01 | tee test-reports/tv/screen_01.txt
+            python3 -c "import re, subprocess, xml.etree.ElementTree as ET; r=ET.parse('test-reports/tv/01.xml').getroot(); tap=lambda n: subprocess.run(['adb','shell','input','tap',str((int(m[0])+int(m[2]))//2),str((int(m[1])+int(m[3]))//2)], check=True) if (m:=re.findall(r'\d+', n.attrib.get('bounds',''))) and len(m)==4 else None; wn=[n for n in r.iter() if 'WATCH NOW' in (n.attrib.get('text','')+n.attrib.get('content-desc','')).upper()]; wn and tap(wn[0])"
+            sleep 6
+            python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/tv" 02_player | tee test-reports/tv/screen_02_player.txt
             adb shell am force-stop "com.anime4all.tv"
             sleep 1
             adb shell monkey -p "com.anime4all.tv" -c android.intent.category.LAUNCHER 1
             sleep 8
-            python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/tv" 02_relaunch | tee test-reports/tv/screen_02_relaunch.txt
-            adb logcat -d -s AndroidRuntime:E capacitor:E > test-reports/tv/logcat_errors.txt || true
+            python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/tv" 03_relaunch | tee test-reports/tv/screen_03_relaunch.txt
+            adb logcat -d -s AndroidRuntime:E capacitor:E WebViewChromium:E > test-reports/tv/logcat_errors.txt || true
 
       - uses: actions/upload-artifact@v4
         if: always()
