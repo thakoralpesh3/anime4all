@@ -270,11 +270,32 @@ select option {
     padding-bottom: 1.5rem;
   }
   .hero-banner {
-    height: 260px !important;
+    min-height: 270px !important;
+    height: auto !important;
+  }
+  .hero-banner > div:last-child {
+    position: relative !important;
+    padding: 1.25rem 1.75rem !important;
+  }
+  .hero-banner h1 {
+    font-size: 1.75rem !important;
+    line-height: 1.15 !important;
+    margin-bottom: 0.5rem !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .hero-banner p {
+    margin-bottom: 0.75rem !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 }
 
-/* Android TV D-Pad Focus & Overscan Adaptation */
+/* Android TV D-Pad Focus, Landscape Player Cap & Overscan Adaptation */
 .tv-mode :is(button, a, select, input, [tabindex="0"]):focus,
 .tv-mode :is(button, a, select, input, [tabindex="0"]):focus-visible {
   outline: 3px solid #a78bfa !important;
@@ -284,7 +305,22 @@ select option {
   z-index: 20;
 }
 
-@media (min-width: 960px) {
+.tv-mode #video-player-container:not(.is-fullscreen) .player-stage-box {
+  padding-top: 0 !important;
+  aspect-ratio: 16 / 9;
+  max-height: 56vh;
+  margin: 0 auto;
+  background: #000;
+}
+
+.tv-mode .top-nav > div,
+.tv-mode #app-content {
+  padding-left: 1rem;
+  padding-right: 1rem;
+  max-width: 100%;
+}
+
+@media (min-width: 1200px) {
   .tv-mode .top-nav > div,
   .tv-mode #app-content {
     padding-left: 2.5vw;

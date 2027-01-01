@@ -223,12 +223,12 @@ jobs:
             sleep 8
             python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/tv" 01 | tee test-reports/tv/screen_01.txt
             python3 -c "import re, subprocess, xml.etree.ElementTree as ET; r=ET.parse('test-reports/tv/01.xml').getroot(); tap=lambda n: subprocess.run(['adb','shell','input','tap',str((int(m[0])+int(m[2]))//2),str((int(m[1])+int(m[3]))//2)], check=True) if (m:=re.findall(r'\d+', n.attrib.get('bounds',''))) and len(m)==4 else None; wn=[n for n in r.iter() if 'WATCH NOW' in (n.attrib.get('text','')+n.attrib.get('content-desc','')).upper()]; wn and tap(wn[0])"
-            sleep 6
+            sleep 10
             python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/tv" 02_player | tee test-reports/tv/screen_02_player.txt
             adb shell am force-stop "com.anime4all.tv"
             sleep 1
             adb shell monkey -p "com.anime4all.tv" -c android.intent.category.LAUNCHER 1
-            sleep 8
+            sleep 12
             python3 mobile-agent-testers/scripts/android/screen.py "$PWD/test-reports/tv" 03_relaunch | tee test-reports/tv/screen_03_relaunch.txt
             adb logcat -d -s AndroidRuntime:E capacitor:E WebViewChromium:E > test-reports/tv/logcat_errors.txt || true
 
